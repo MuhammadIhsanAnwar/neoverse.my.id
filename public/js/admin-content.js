@@ -5,6 +5,36 @@
         experiences: 'Pengalaman',
         achievements: 'Prestasi',
     };
+    const tabs = [...document.querySelectorAll('[data-content-tab]')];
+    const panels = [...document.querySelectorAll('[data-content-panel]')];
+    const activeTabInput = document.querySelector('[data-active-content-tab]');
+
+    const activateTab = (name, moveFocus = false) => {
+        const selectedTab = tabs.find((tab) => tab.dataset.contentTab === name);
+        if (!selectedTab) {
+            return;
+        }
+
+        tabs.forEach((tab) => {
+            const active = tab === selectedTab;
+            tab.setAttribute('aria-selected', String(active));
+            tab.tabIndex = active ? 0 : -1;
+            tab.classList.toggle('is-active', active);
+        });
+        panels.forEach((panel) => {
+            panel.hidden = panel.dataset.contentPanel !== name;
+        });
+        if (activeTabInput) {
+            activeTabInput.value = name;
+        }
+        if (moveFocus) {
+            selectedTab.focus();
+        }
+    };
+
+    if (activeTabInput) {
+        activateTab(activeTabInput.value);
+    }
 
     const refreshLabels = (list) => {
         const label = labels[list.dataset.entryList];
@@ -18,6 +48,12 @@
 
     document.addEventListener('click', (event) => {
         if (!(event.target instanceof Element)) {
+            return;
+        }
+
+        const tab = event.target.closest('[data-content-tab]');
+        if (tab) {
+            activateTab(tab.dataset.contentTab);
             return;
         }
 
@@ -59,5 +95,28 @@
                 refreshLabels(list);
             }
         }
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (!(event.target instanceof Element) || !event.target.matches('[data-content-tab]')) {
+            return;
+        }
+
+        const currentIndex = tabs.indexOf(event.target);
+        let nextIndex;
+        if (event.key === 'ArrowRight') {
+            nextIndex = (currentIndex + 1) % tabs.length;
+        } else if (event.key === 'ArrowLeft') {
+            nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+        } else if (event.key === 'Home') {
+            nextIndex = 0;
+        } else if (event.key === 'End') {
+            nextIndex = tabs.length - 1;
+        } else {
+            return;
+        }
+
+        event.preventDefault();
+        activateTab(tabs[nextIndex].dataset.contentTab, true);
     });
 })();

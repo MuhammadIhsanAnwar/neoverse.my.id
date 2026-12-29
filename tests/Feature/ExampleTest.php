@@ -49,8 +49,7 @@ class ExampleTest extends TestCase
             ->assertOk()
             ->assertDontSee('PORTOFOLIO ·')
             ->assertSee('Medan, Sumatera Utara, Indonesia')
-            ->assertSee('🐦 Flappy Bird')
-            ->assertSee('id="flappyBird" aria-hidden="true">🐦</span>', false)
+            ->assertSee('data-icon="bird"', false)
             ->assertSee('Flappy Bird')
             ->assertSee('Click Speed')
             ->assertSee('Tap the Ball')
@@ -206,6 +205,10 @@ class ExampleTest extends TestCase
             ->assertSee('name="experiences[0][organization]"', false)
             ->assertSee('name="achievements[0][title]"', false)
             ->assertSee('data-add-entry="education"', false)
+            ->assertSee('role="tablist"', false)
+            ->assertSee('data-content-tab="experiences"', false)
+            ->assertSee('data-content-panel="skills"', false)
+            ->assertSee('data-content-panel="achievements"', false)
             ->assertSee('js/admin-content.js', false)
             ->assertDontSee('name="education_text"', false)
             ->assertDontSee('name="contact[email]"', false);
@@ -227,8 +230,10 @@ class ExampleTest extends TestCase
 
     public function test_content_editor_requires_the_core_fields_for_a_partial_entry(): void
     {
-        $this->withSession(['portfolio_admin_authenticated' => true])
+        $this->from('/admin/content')
+            ->withSession(['portfolio_admin_authenticated' => true])
             ->put('/admin/content', [
+                'active_tab' => 'skills',
                 'education' => [
                     ['level' => 'S1', 'institution' => '', 'period' => '2025 - sekarang'],
                 ],
@@ -236,6 +241,8 @@ class ExampleTest extends TestCase
             ->assertSessionHasErrors('education.0.institution');
 
         $this->assertDatabaseCount('education', 2);
+        $this->get('/admin/content')->assertOk()
+            ->assertSee('name="active_tab" value="skills" data-active-content-tab', false);
     }
 
     public function test_admin_can_update_homepage_profile_content_and_project_uploads(): void

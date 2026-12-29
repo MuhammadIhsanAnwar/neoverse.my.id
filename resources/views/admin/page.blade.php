@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="theme-color" content="#075ee8">
+    <meta name="theme-color" content="#061b4c">
     <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}?v={{ filemtime(public_path('favicon.png')) }}">
     <title>{{ ucfirst($page) }} — Admin Neoverse</title>
     <script>document.documentElement.classList.add('page-transitions');</script>
@@ -95,20 +95,30 @@
                         $entries = is_array($entries) ? array_filter($entries, 'is_array') : [];
                         $contentEntries[$entryType] = $entries === [] ? [[]] : $entries;
                     }
+                    $activeContentTab = old('active_tab', 'education');
+                    if (!is_string($activeContentTab) || !array_key_exists($activeContentTab, $contentEntries)) {
+                        $activeContentTab = 'education';
+                    }
                 @endphp
                 <section class="admin-section">
                     <div class="admin-section-heading"><div><p class="eyebrow">Konten</p><h1>Pendidikan & konten</h1><p>Isi tiap kolom secara terpisah. Tambahkan atau hapus item sesuai kebutuhan.</p></div></div>
+                    <nav class="admin-content-tabs" role="tablist" aria-label="Kategori pendidikan dan konten">
+                        @foreach(['education' => 'Pendidikan', 'skills' => 'Keahlian', 'experiences' => 'Pengalaman', 'achievements' => 'Prestasi'] as $tab => $label)
+                            <button class="admin-content-tab @if($activeContentTab === $tab) is-active @endif" type="button" role="tab" id="content-tab-{{ $tab }}" aria-controls="content-panel-{{ $tab }}" aria-selected="{{ $activeContentTab === $tab ? 'true' : 'false' }}" tabindex="{{ $activeContentTab === $tab ? '0' : '-1' }}" data-content-tab="{{ $tab }}">{{ $label }}</button>
+                        @endforeach
+                    </nav>
                     <form class="admin-content-form" method="POST" action="{{ route('admin.content.update') }}">
                         @csrf @method('PUT')
-                        <section class="admin-content-group" aria-labelledby="education-heading">
+                        <input type="hidden" name="active_tab" value="{{ $activeContentTab }}" data-active-content-tab>
+                        <section class="admin-content-group" id="content-panel-education" role="tabpanel" aria-labelledby="content-tab-education" tabindex="0" data-content-panel="education" @if($activeContentTab !== 'education') hidden @endif>
                             <header class="admin-content-heading"><div><h2 id="education-heading">Pendidikan</h2><p>Masukkan jenjang, nama sekolah atau kampus, dan periode.</p></div><button class="button button-quiet" type="button" data-add-entry="education">+ Tambah pendidikan</button></header>
                             <div class="admin-entry-list" data-entry-list="education">
                                 @foreach($contentEntries['education'] as $index => $item)
                                     <fieldset class="admin-entry-card">
                                         <div class="admin-entry-card-heading"><strong data-entry-title>Pendidikan {{ $loop->iteration }}</strong><button class="button button-danger" type="button" data-remove-entry>Hapus</button></div>
                                         <div class="admin-entry-fields admin-form-grid">
-                                            <label>Jenjang<input name="education[{{ $index }}][level]" value="{{ data_get($item, 'level') }}" maxlength="255" placeholder="S1" required></label>
-                                            <label>Nama sekolah / kampus<input name="education[{{ $index }}][institution]" value="{{ data_get($item, 'institution') }}" maxlength="255" placeholder="Universitas ..." required></label>
+                                            <label>Jenjang<input name="education[{{ $index }}][level]" value="{{ data_get($item, 'level') }}" maxlength="255" placeholder="S1"></label>
+                                            <label>Nama sekolah / kampus<input name="education[{{ $index }}][institution]" value="{{ data_get($item, 'institution') }}" maxlength="255" placeholder="Universitas ..."></label>
                                             <label>Periode<input name="education[{{ $index }}][period]" value="{{ data_get($item, 'period') }}" maxlength="255" placeholder="2024 - sekarang"></label>
                                         </div>
                                     </fieldset>
@@ -118,21 +128,21 @@
                                 <fieldset class="admin-entry-card">
                                     <div class="admin-entry-card-heading"><strong data-entry-title>Pendidikan baru</strong><button class="button button-danger" type="button" data-remove-entry>Hapus</button></div>
                                     <div class="admin-entry-fields admin-form-grid">
-                                        <label>Jenjang<input name="education[__INDEX__][level]" maxlength="255" placeholder="S1" required></label>
-                                        <label>Nama sekolah / kampus<input name="education[__INDEX__][institution]" maxlength="255" placeholder="Universitas ..." required></label>
+                                        <label>Jenjang<input name="education[__INDEX__][level]" maxlength="255" placeholder="S1"></label>
+                                        <label>Nama sekolah / kampus<input name="education[__INDEX__][institution]" maxlength="255" placeholder="Universitas ..."></label>
                                         <label>Periode<input name="education[__INDEX__][period]" maxlength="255" placeholder="2024 - sekarang"></label>
                                     </div>
                                 </fieldset>
                             </template>
                         </section>
-                        <section class="admin-content-group" aria-labelledby="skills-heading">
+                        <section class="admin-content-group" id="content-panel-skills" role="tabpanel" aria-labelledby="content-tab-skills" tabindex="0" data-content-panel="skills" @if($activeContentTab !== 'skills') hidden @endif>
                             <header class="admin-content-heading"><div><h2 id="skills-heading">Keahlian</h2><p>Tambahkan keahlian satu per satu.</p></div><button class="button button-quiet" type="button" data-add-entry="skills">+ Tambah keahlian</button></header>
                             <div class="admin-entry-list" data-entry-list="skills">
                                 @foreach($contentEntries['skills'] as $index => $item)
                                     <fieldset class="admin-entry-card">
                                         <div class="admin-entry-card-heading"><strong data-entry-title>Keahlian {{ $loop->iteration }}</strong><button class="button button-danger" type="button" data-remove-entry>Hapus</button></div>
                                         <div class="admin-entry-fields admin-form-grid admin-entry-fields-single">
-                                            <label>Nama keahlian<input name="skills[{{ $index }}][name]" value="{{ data_get($item, 'name') }}" maxlength="255" placeholder="Contoh: Laravel" required></label>
+                                            <label>Nama keahlian<input name="skills[{{ $index }}][name]" value="{{ data_get($item, 'name') }}" maxlength="255" placeholder="Contoh: Laravel"></label>
                                         </div>
                                     </fieldset>
                                 @endforeach
@@ -141,20 +151,20 @@
                                 <fieldset class="admin-entry-card">
                                     <div class="admin-entry-card-heading"><strong data-entry-title>Keahlian baru</strong><button class="button button-danger" type="button" data-remove-entry>Hapus</button></div>
                                     <div class="admin-entry-fields admin-form-grid admin-entry-fields-single">
-                                        <label>Nama keahlian<input name="skills[__INDEX__][name]" maxlength="255" placeholder="Contoh: Laravel" required></label>
+                                        <label>Nama keahlian<input name="skills[__INDEX__][name]" maxlength="255" placeholder="Contoh: Laravel"></label>
                                     </div>
                                 </fieldset>
                             </template>
                         </section>
-                        <section class="admin-content-group" aria-labelledby="experiences-heading">
+                        <section class="admin-content-group" id="content-panel-experiences" role="tabpanel" aria-labelledby="content-tab-experiences" tabindex="0" data-content-panel="experiences" @if($activeContentTab !== 'experiences') hidden @endif>
                             <header class="admin-content-heading"><div><h2 id="experiences-heading">Pengalaman organisasi</h2><p>Kelola organisasi dan peran atau kegiatan yang pernah dilakukan.</p></div><button class="button button-quiet" type="button" data-add-entry="experiences">+ Tambah pengalaman</button></header>
                             <div class="admin-entry-list" data-entry-list="experiences">
                                 @foreach($contentEntries['experiences'] as $index => $item)
                                     <fieldset class="admin-entry-card">
                                         <div class="admin-entry-card-heading"><strong data-entry-title>Pengalaman {{ $loop->iteration }}</strong><button class="button button-danger" type="button" data-remove-entry>Hapus</button></div>
                                         <div class="admin-entry-fields admin-form-grid">
-                                            <label>Nama organisasi<input name="experiences[{{ $index }}][organization]" value="{{ data_get($item, 'organization') }}" maxlength="255" placeholder="Nama organisasi" required></label>
-                                            <label>Peran / kegiatan<input name="experiences[{{ $index }}][title]" value="{{ data_get($item, 'title') }}" maxlength="255" placeholder="Contoh: Anggota, Sekretaris" required></label>
+                                            <label>Nama organisasi<input name="experiences[{{ $index }}][organization]" value="{{ data_get($item, 'organization') }}" maxlength="255" placeholder="Nama organisasi"></label>
+                                            <label>Peran / kegiatan<input name="experiences[{{ $index }}][title]" value="{{ data_get($item, 'title') }}" maxlength="255" placeholder="Contoh: Anggota, Sekretaris"></label>
                                             <label>Periode<input name="experiences[{{ $index }}][period]" value="{{ data_get($item, 'period') }}" maxlength="255" placeholder="2024 - 2025"></label>
                                             <label class="admin-entry-wide">Deskripsi<textarea name="experiences[{{ $index }}][description]" rows="3" maxlength="5000" placeholder="Ceritakan tanggung jawab atau kegiatan utama">{{ data_get($item, 'description') }}</textarea></label>
                                         </div>
@@ -165,22 +175,22 @@
                                 <fieldset class="admin-entry-card">
                                     <div class="admin-entry-card-heading"><strong data-entry-title>Pengalaman baru</strong><button class="button button-danger" type="button" data-remove-entry>Hapus</button></div>
                                     <div class="admin-entry-fields admin-form-grid">
-                                        <label>Nama organisasi<input name="experiences[__INDEX__][organization]" maxlength="255" placeholder="Nama organisasi" required></label>
-                                        <label>Peran / kegiatan<input name="experiences[__INDEX__][title]" maxlength="255" placeholder="Contoh: Anggota, Sekretaris" required></label>
+                                        <label>Nama organisasi<input name="experiences[__INDEX__][organization]" maxlength="255" placeholder="Nama organisasi"></label>
+                                        <label>Peran / kegiatan<input name="experiences[__INDEX__][title]" maxlength="255" placeholder="Contoh: Anggota, Sekretaris"></label>
                                         <label>Periode<input name="experiences[__INDEX__][period]" maxlength="255" placeholder="2024 - 2025"></label>
                                         <label class="admin-entry-wide">Deskripsi<textarea name="experiences[__INDEX__][description]" rows="3" maxlength="5000" placeholder="Ceritakan tanggung jawab atau kegiatan utama"></textarea></label>
                                     </div>
                                 </fieldset>
                             </template>
                         </section>
-                        <section class="admin-content-group" aria-labelledby="achievements-heading">
+                        <section class="admin-content-group" id="content-panel-achievements" role="tabpanel" aria-labelledby="content-tab-achievements" tabindex="0" data-content-panel="achievements" @if($activeContentTab !== 'achievements') hidden @endif>
                             <header class="admin-content-heading"><div><h2 id="achievements-heading">Prestasi</h2><p>Tambahkan nama prestasi beserta penyelenggara dan tahunnya.</p></div><button class="button button-quiet" type="button" data-add-entry="achievements">+ Tambah prestasi</button></header>
                             <div class="admin-entry-list" data-entry-list="achievements">
                                 @foreach($contentEntries['achievements'] as $index => $item)
                                     <fieldset class="admin-entry-card">
                                         <div class="admin-entry-card-heading"><strong data-entry-title>Prestasi {{ $loop->iteration }}</strong><button class="button button-danger" type="button" data-remove-entry>Hapus</button></div>
                                         <div class="admin-entry-fields admin-form-grid">
-                                            <label>Nama prestasi<input name="achievements[{{ $index }}][title]" value="{{ data_get($item, 'title') }}" maxlength="255" placeholder="Nama penghargaan atau prestasi" required></label>
+                                            <label>Nama prestasi<input name="achievements[{{ $index }}][title]" value="{{ data_get($item, 'title') }}" maxlength="255" placeholder="Nama penghargaan atau prestasi"></label>
                                             <label>Penyelenggara<input name="achievements[{{ $index }}][issuer]" value="{{ data_get($item, 'issuer') }}" maxlength="255" placeholder="Nama penyelenggara"></label>
                                             <label>Tahun / periode<input name="achievements[{{ $index }}][period]" value="{{ data_get($item, 'period') }}" maxlength="255" placeholder="2025"></label>
                                         </div>
@@ -191,7 +201,7 @@
                                 <fieldset class="admin-entry-card">
                                     <div class="admin-entry-card-heading"><strong data-entry-title>Prestasi baru</strong><button class="button button-danger" type="button" data-remove-entry>Hapus</button></div>
                                     <div class="admin-entry-fields admin-form-grid">
-                                        <label>Nama prestasi<input name="achievements[__INDEX__][title]" maxlength="255" placeholder="Nama penghargaan atau prestasi" required></label>
+                                        <label>Nama prestasi<input name="achievements[__INDEX__][title]" maxlength="255" placeholder="Nama penghargaan atau prestasi"></label>
                                         <label>Penyelenggara<input name="achievements[__INDEX__][issuer]" maxlength="255" placeholder="Nama penyelenggara"></label>
                                         <label>Tahun / periode<input name="achievements[__INDEX__][period]" maxlength="255" placeholder="2025"></label>
                                     </div>

@@ -229,7 +229,16 @@
         const scoreOutput = get('memoryScore');
         const timerOutput = get('memoryTimer');
         const startButton = get('memoryStart');
-        const symbols = ['🚀', '🎮', '⭐', '🎨', '🎵', '🏆', '💙', '👑'];
+        const symbols = [
+            { id: 'rocket', label: 'Roket', icon: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3c3-1 6-1 7-1 0 1 0 4-1 7l-6 7-4-1-1-4 5-8Z"/><path d="m10 11-4 1-3 4 5 1M13 14l-1 5 4-3 1-4M7 18l-2 3 3-2"/><circle cx="16" cy="7" r="1.5"/></svg>' },
+            { id: 'gamepad', label: 'Konsol gim', icon: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12a4 4 0 0 1 3.8 5l-1 3a2 2 0 0 1-3.2 1L15 14H9l-2.6 3a2 2 0 0 1-3.2-1l-1-3A4 4 0 0 1 6 8Z"/><path d="M7 10v4M5 12h4"/><circle cx="16" cy="11" r=".7" fill="currentColor"/><circle cx="18" cy="13" r=".7" fill="currentColor"/></svg>' },
+            { id: 'star', label: 'Bintang', icon: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3 6.5 7 .8-5.2 4.8 1.4 7L12 17.5 5.8 21l1.4-7L2 9.3l7-.8L12 2Z"/></svg>' },
+            { id: 'palette', label: 'Palet warna', icon: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1.2a2 2 0 0 0 1.4-3.4 1.8 1.8 0 0 1 1.3-3.1H18a3 3 0 0 0 3-3c0-4.7-4-8.5-9-8.5Z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7.5" r="1"/><circle cx="15" cy="8" r="1"/><circle cx="17" cy="11" r="1"/></svg>' },
+            { id: 'music', label: 'Musik', icon: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>' },
+            { id: 'trophy', label: 'Piala', icon: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4ZM7 6H4v2a4 4 0 0 0 4 4M17 6h3v2a4 4 0 0 1-4 4"/></svg>' },
+            { id: 'heart', label: 'Hati', icon: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.7c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11A4.7 4.7 0 0 1 12 6.2a4.7 4.7 0 0 1 8.8 2.5Z"/></svg>' },
+            { id: 'crown', label: 'Mahkota', icon: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 5 4 4-7 4 7 5-4-2 12H5L3 7Z"/><path d="M5 22h14"/></svg>' },
+        ];
         let firstCard = null;
         let locked = true;
         let matches = 0;
@@ -253,14 +262,14 @@
                 card.type = 'button';
                 card.className = 'memory-card';
                 card.textContent = '?';
-                card.dataset.symbol = symbol;
+                card.dataset.symbol = symbol.id;
                 card.setAttribute('aria-label', 'Kartu tertutup');
                 card.disabled = true;
                 card.addEventListener('click', () => {
                     if (locked || card.classList.contains('matched') || card === firstCard) return;
                     card.classList.add('flipped');
-                    card.textContent = symbol;
-                    card.setAttribute('aria-label', symbol);
+                    card.innerHTML = symbol.icon;
+                    card.setAttribute('aria-label', symbol.label);
                     if (!firstCard) {
                         firstCard = card;
                         return;

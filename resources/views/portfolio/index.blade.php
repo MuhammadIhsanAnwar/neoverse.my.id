@@ -32,7 +32,7 @@
 </div>
 <nav class="nav site-nav">
     <a class="brand" href="{{ route('home') }}"><img class="brand-logo" src="{{ asset('storage/logo/Neoverse%20No%20Bg.png') }}" alt="Neoverse"></a>
-    <button class="nav-toggle" type="button" aria-label="Buka navigasi" aria-expanded="false">☰</button>
+    <button class="nav-toggle" type="button" aria-label="Buka navigasi" aria-expanded="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     <div class="nav-links">
         <a class="active" href="#home">Beranda</a>
         <a href="#about">Tentang</a>
@@ -70,7 +70,7 @@
                 <div class="hero-photo">
                     <img src="{{ asset($profile->avatar ?? 'storage/portfolio/fotoprofil.png') }}" alt="Foto {{ $profile->name }}">
                 </div>
-                <div class="float-card float-card-top"><span class="float-icon">✦</span><div><strong>Web developer</strong><small>Building useful things</small></div></div>
+                <div class="float-card float-card-top"><span class="float-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 2.8 6.7L22 12l-7.2 3.3L12 22l-2.8-6.7L2 12l7.2-3.3L12 2Z" fill="currentColor" stroke="none"/></svg></span><div><strong>Web developer</strong><small>Building useful things</small></div></div>
                 <div class="float-card float-card-bottom"><span class="float-icon code-icon">&lt;/&gt;</span><div><strong>Always learning</strong><small>Curiosity in progress</small></div></div>
             </div>
         </div>
@@ -136,7 +136,7 @@
                 <h3>Pencapaian</h3>
                 @forelse($profile->achievements as $item)
                     <div class="achievement-item">
-                        <span class="achievement-star">✦</span>
+                        <span class="achievement-star"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 2.8 6.7L22 12l-7.2 3.3L12 22l-2.8-6.7L2 12l7.2-3.3L12 2Z" fill="currentColor" stroke="none"/></svg></span>
                         <div><strong>{{ $item->title }}</strong><span>{{ $item->issuer }}@if($item->period) · {{ $item->period }}@endif</span></div>
                     </div>
                 @empty
@@ -190,15 +190,15 @@
         </div>
         <div class="games-grid">
             <article class="mini-game-card reveal">
-                <header class="mini-game-heading"><h3>🐦 Flappy Bird</h3><p>Terbang melewati rintangan.</p></header>
+                <header class="mini-game-heading"><h3><svg class="icon icon-bird" data-icon="bird" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 18c1-5 5-9 12-9 3 0 5 1 7 3l5 1-3 4c0 5-5 9-11 9-5 0-9-3-10-8Z" fill="currentColor" stroke="none"/><path d="M10 19c2-3 5-4 9-3-1 4-4 6-8 6" fill="#fff" opacity=".55" stroke="none"/><path d="m24 14 6 2-6 3" fill="#f3a528" stroke="none"/><circle cx="21" cy="13" r="1.5" fill="#fff" stroke="none"/><circle cx="21.4" cy="13" r=".65" fill="#10244c" stroke="none"/></svg>Flappy Bird</h3><p>Terbang melewati rintangan.</p></header>
                 <div class="mini-game-board flappy-board" id="flappyGame" role="button" tabindex="0" aria-label="Area permainan Flappy Bird, klik atau tekan spasi untuk terbang">
-                    <span class="flappy-bird" id="flappyBird" aria-hidden="true">🐦</span>
+                    <span class="flappy-bird" id="flappyBird" aria-hidden="true"><svg class="icon icon-bird" data-icon="bird" viewBox="0 0 32 32"><path d="M4 18c1-5 5-9 12-9 3 0 5 1 7 3l5 1-3 4c0 5-5 9-11 9-5 0-9-3-10-8Z" fill="currentColor" stroke="none"/><path d="M10 19c2-3 5-4 9-3-1 4-4 6-8 6" fill="#fff" opacity=".55" stroke="none"/><path d="m24 14 6 2-6 3" fill="#f3a528" stroke="none"/><circle cx="21" cy="13" r="1.5" fill="#fff" stroke="none"/><circle cx="21.4" cy="13" r=".65" fill="#10244c" stroke="none"/></svg></span>
                     <span class="game-hint" id="flappyMessage">Tekan Mainkan, lalu klik area ini untuk terbang.</span>
                 </div>
                 <div class="mini-game-controls"><button class="button button-primary" type="button" id="flappyStart">Mainkan</button><span>Skor <strong id="flappyScore">0</strong></span></div>
             </article>
             <article class="mini-game-card reveal">
-                <header class="mini-game-heading"><h3>⚡ Click Speed</h3><p>Klik sebanyak mungkin dalam 10 detik.</p></header>
+                <header class="mini-game-heading"><h3><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 5 14h6l-1 8 9-13h-6l1-7Z" fill="currentColor" stroke="none"/></svg>Click Speed</h3><p>Klik sebanyak mungkin dalam 10 detik.</p></header>
                 <div class="mini-game-board click-board" id="clickGame" role="button" tabindex="0" aria-label="Klik untuk menambah skor">
                     <strong class="click-counter" id="clickCounter">0</strong><span>klik</span>
                     <span class="game-timer" id="clickTimer">10 dtk</span>
@@ -207,21 +207,21 @@
                 <div class="mini-game-controls"><button class="button button-primary" type="button" id="clickStart">Mainkan</button><span>Rekor <strong id="clickScore">0</strong></span></div>
             </article>
             <article class="mini-game-card reveal">
-                <header class="mini-game-heading"><h3>🎯 Tap the Ball</h3><p>Kejar bola yang terus berpindah.</p></header>
+                <header class="mini-game-heading"><h3><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>Tap the Ball</h3><p>Kejar bola yang terus berpindah.</p></header>
                 <div class="mini-game-board ball-board" id="ballGame">
-                    <button class="moving-ball" id="ballTarget" type="button" aria-label="Ketuk bola">●</button>
+                    <button class="moving-ball" id="ballTarget" type="button" aria-label="Ketuk bola"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="currentColor" stroke="none"/></svg></button>
                     <span class="game-timer" id="ballTimer">20 dtk</span>
                     <span class="game-hint" id="ballMessage">Tekan Mainkan untuk mulai.</span>
                 </div>
                 <div class="mini-game-controls"><button class="button button-primary" type="button" id="ballStart">Mainkan</button><span>Skor <strong id="ballScore">0</strong></span></div>
             </article>
             <article class="mini-game-card reveal">
-                <header class="mini-game-heading"><h3>🧠 Memory Match</h3><p>Temukan semua pasangan sebelum waktu habis.</p></header>
+                <header class="mini-game-heading"><h3><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg>Memory Match</h3><p>Temukan semua pasangan sebelum waktu habis.</p></header>
                 <div class="memory-board" id="memoryGame" aria-label="Kartu permainan memori"></div>
                 <div class="mini-game-controls"><button class="button button-primary" type="button" id="memoryStart">Mulai / ulangi</button><span><span id="memoryTimer">60 dtk</span> · <strong id="memoryScore">0/8</strong></span></div>
             </article>
             <article class="mini-game-card reveal">
-                <header class="mini-game-heading"><h3>🎨 Simon Says</h3><p>Ulangi urutan warna yang muncul.</p></header>
+                <header class="mini-game-heading"><h3><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2" fill="#e85763" stroke="none"/><rect x="13" y="3" width="8" height="8" rx="2" fill="#3984ff" stroke="none"/><rect x="3" y="13" width="8" height="8" rx="2" fill="#32a875" stroke="none"/><rect x="13" y="13" width="8" height="8" rx="2" fill="#f1b83b" stroke="none"/></svg>Simon Says</h3><p>Ulangi urutan warna yang muncul.</p></header>
                 <div class="simon-board" id="simonGame">
                     <button type="button" class="simon-tile simon-red" data-color="red" aria-label="Merah"></button>
                     <button type="button" class="simon-tile simon-blue" data-color="blue" aria-label="Biru"></button>
@@ -232,7 +232,7 @@
                 <div class="mini-game-controls"><button class="button button-primary" type="button" id="simonStart">Mainkan</button><span>Level <strong id="simonScore">0</strong></span></div>
             </article>
             <article class="mini-game-card reveal">
-                <header class="mini-game-heading"><h3>⏱ Reaction Time</h3><p>Klik secepat mungkin saat area berubah biru.</p></header>
+                <header class="mini-game-heading"><h3><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6M12 2v3M18 5l1.5-1.5"/></svg>Reaction Time</h3><p>Klik secepat mungkin saat area berubah biru.</p></header>
                 <button class="mini-game-board reaction-board" id="reactionGame" type="button" aria-label="Area tes reaksi">
                     <span id="reactionMessage">Tekan Mulai dan tunggu warna berubah.</span>
                 </button>
@@ -271,19 +271,19 @@
         <div class="contact-layout">
             <div class="contact-card reveal">
                 @if($contactEmail)
-                    <a class="contact-detail" href="mailto:{{ $contactEmail }}"><span class="contact-icon">@</span><span><small>Email</small><strong>{{ $contactEmail }}</strong></span></a>
+                    <a class="contact-detail" href="mailto:{{ $contactEmail }}"><span class="contact-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg></span><span><small>Email</small><strong>{{ $contactEmail }}</strong></span></a>
                 @endif
                 @if($contactPhone)
-                    <a class="contact-detail" href="tel:{{ preg_replace('/[^0-9+]/', '', $contactPhone) }}"><span class="contact-icon">☎</span><span><small>Telepon</small><strong>{{ $contactPhone }}</strong></span></a>
+                    <a class="contact-detail" href="tel:{{ preg_replace('/[^0-9+]/', '', $contactPhone) }}"><span class="contact-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-2.5 2a16 16 0 0 0 5.5 5.5l2-2.5 5 2v4c0 1-1 2-2 2C10 21 3 14 3 5c0-1 1-2 2-2Z"/></svg></span><span><small>Telepon</small><strong>{{ $contactPhone }}</strong></span></a>
                 @endif
                 @if($whatsappUrl)
-                    <a class="contact-detail" href="{{ $whatsappUrl }}" target="_blank" rel="noopener noreferrer"><span class="contact-icon">↗</span><span><small>WhatsApp</small><strong>{{ $whatsapp }}</strong></span></a>
+                    <a class="contact-detail" href="{{ $whatsappUrl }}" target="_blank" rel="noopener noreferrer"><span class="contact-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-4.1A8.5 8.5 0 1 1 20 11.5Z"/><path d="M9 8.5c.5 2 2 3.5 4 4l1-1 2 .8-.2 1.5c-3.5.8-7.8-3.5-7-7L10.3 6l.8 2-1.1.5Z"/></svg></span><span><small>WhatsApp</small><strong>{{ $whatsapp }}</strong></span></a>
                 @endif
                 @if($contactAddress)
-                    <a class="contact-detail" href="{{ $mapUrl }}" target="_blank" rel="noopener noreferrer"><span class="contact-icon">⌖</span><span><small>Lokasi</small><strong>{{ $contactAddress }}</strong></span></a>
+                    <a class="contact-detail" href="{{ $mapUrl }}" target="_blank" rel="noopener noreferrer"><span class="contact-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span><small>Lokasi</small><strong>{{ $contactAddress }}</strong></span></a>
                 @endif
                 @if($websiteUrl)
-                    <a class="contact-detail" href="{{ $websiteUrl }}" target="_blank" rel="noopener noreferrer"><span class="contact-icon">◎</span><span><small>Website</small><strong>{{ $website }}</strong></span></a>
+                    <a class="contact-detail" href="{{ $websiteUrl }}" target="_blank" rel="noopener noreferrer"><span class="contact-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg></span><span><small>Website</small><strong>{{ $website }}</strong></span></a>
                 @endif
                 <div class="contact-socials">
                     <h3>Temukan saya di</h3>

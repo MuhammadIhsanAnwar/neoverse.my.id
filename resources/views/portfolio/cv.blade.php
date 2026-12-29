@@ -19,7 +19,7 @@
 <body class="cv-page">
 <nav class="nav site-nav">
     <a class="brand" href="{{ route('home') }}"><img class="brand-logo" src="{{ asset('storage/logo/Neoverse%20No%20Bg.png') }}" alt="Neoverse"></a>
-    <button class="nav-toggle" type="button" aria-label="Buka navigasi" aria-expanded="false">☰</button>
+    <button class="nav-toggle" type="button" aria-label="Buka navigasi" aria-expanded="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     <div class="nav-links">
         <a href="{{ route('home') }}#home">Beranda</a>
         <a href="{{ route('home') }}#about">Tentang</a>
