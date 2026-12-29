@@ -126,11 +126,11 @@
                         @csrf @method('PUT')
                         <input type="hidden" name="active_tab" value="{{ $activeContentTab }}" data-active-content-tab>
                         <section class="admin-content-group" id="content-panel-education" role="tabpanel" aria-labelledby="content-tab-education" tabindex="0" data-content-panel="education" @if($activeContentTab !== 'education') hidden @endif>
-                            <header class="admin-content-heading"><div><h2 id="education-heading">Pendidikan</h2><p>Masukkan jenjang, nama sekolah atau kampus, dan periode.</p></div><button class="button button-quiet" type="button" data-add-entry="education">+ Tambah pendidikan</button></header>
+                            <header class="admin-content-heading"><div><h2 id="education-heading">Pendidikan</h2><p>Masukkan jenjang, nama sekolah atau kampus, dan periode. Gunakan ikon titik untuk menggeser urutan.</p></div><button class="button button-quiet" type="button" data-add-entry="education">+ Tambah pendidikan</button></header>
                             <div class="admin-entry-list" data-entry-list="education">
                                 @foreach($contentEntries['education'] as $index => $item)
-                                    <fieldset class="admin-entry-card">
-                                        <div class="admin-entry-card-heading"><strong data-entry-title>Pendidikan {{ $loop->iteration }}</strong><button class="button button-danger" type="button" data-remove-entry>Hapus</button></div>
+                                    <fieldset class="admin-entry-card admin-sortable-entry" data-sortable-entry>
+                                        <div class="admin-entry-card-heading"><button class="button button-quiet admin-drag-handle" type="button" data-drag-handle title="Geser untuk mengurutkan" aria-label="Ubah urutan pendidikan" aria-keyshortcuts="ArrowUp ArrowDown"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="5" r="1" fill="currentColor"/><circle cx="16" cy="5" r="1" fill="currentColor"/><circle cx="8" cy="12" r="1" fill="currentColor"/><circle cx="16" cy="12" r="1" fill="currentColor"/><circle cx="8" cy="19" r="1" fill="currentColor"/><circle cx="16" cy="19" r="1" fill="currentColor"/></svg></button><strong data-entry-title>Pendidikan {{ $loop->iteration }}</strong><button class="button button-danger" type="button" data-remove-entry>Hapus</button></div>
                                         <div class="admin-entry-fields admin-form-grid">
                                             <label>Jenjang<input name="education[{{ $index }}][level]" value="{{ data_get($item, 'level') }}" maxlength="255" placeholder="S1"></label>
                                             <label>Nama sekolah / kampus<input name="education[{{ $index }}][institution]" value="{{ data_get($item, 'institution') }}" maxlength="255" placeholder="Universitas ..."></label>
@@ -140,8 +140,8 @@
                                 @endforeach
                             </div>
                             <template data-entry-template="education">
-                                <fieldset class="admin-entry-card">
-                                    <div class="admin-entry-card-heading"><strong data-entry-title>Pendidikan baru</strong><button class="button button-danger" type="button" data-remove-entry>Hapus</button></div>
+                                <fieldset class="admin-entry-card admin-sortable-entry" data-sortable-entry>
+                                    <div class="admin-entry-card-heading"><button class="button button-quiet admin-drag-handle" type="button" data-drag-handle title="Geser untuk mengurutkan" aria-label="Ubah urutan pendidikan" aria-keyshortcuts="ArrowUp ArrowDown"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="5" r="1" fill="currentColor"/><circle cx="16" cy="5" r="1" fill="currentColor"/><circle cx="8" cy="12" r="1" fill="currentColor"/><circle cx="16" cy="12" r="1" fill="currentColor"/><circle cx="8" cy="19" r="1" fill="currentColor"/><circle cx="16" cy="19" r="1" fill="currentColor"/></svg></button><strong data-entry-title>Pendidikan baru</strong><button class="button button-danger" type="button" data-remove-entry>Hapus</button></div>
                                     <div class="admin-entry-fields admin-form-grid">
                                         <label>Jenjang<input name="education[__INDEX__][level]" maxlength="255" placeholder="S1"></label>
                                         <label>Nama sekolah / kampus<input name="education[__INDEX__][institution]" maxlength="255" placeholder="Universitas ..."></label>
@@ -152,11 +152,11 @@
                             <div class="admin-form-footer admin-content-save"><button class="button button-primary" type="submit">Simpan pendidikan</button></div>
                         </section>
                         <section class="admin-content-group" id="content-panel-skills" role="tabpanel" aria-labelledby="content-tab-skills" tabindex="0" data-content-panel="skills" @if($activeContentTab !== 'skills') hidden @endif>
-                            <header class="admin-content-heading"><div><h2 id="skills-heading">Keahlian</h2><p>Tambahkan keahlian satu per satu.</p></div><button class="button button-quiet" type="button" data-add-entry="skills">+ Tambah keahlian</button></header>
+                            <header class="admin-content-heading"><div><h2 id="skills-heading">Keahlian</h2><p>Tambahkan keahlian satu per satu, lalu geser ikon titik untuk mengatur urutan.</p></div><button class="button button-quiet" type="button" data-add-entry="skills">+ Tambah keahlian</button></header>
                             <div class="admin-entry-list" data-entry-list="skills">
                                 @foreach($contentEntries['skills'] as $index => $item)
-                                    <fieldset class="admin-entry-card">
-                                        <div class="admin-entry-card-heading"><strong data-entry-title>Keahlian {{ $loop->iteration }}</strong><button class="button button-danger" type="button" data-remove-entry>Hapus</button></div>
+                                    <fieldset class="admin-entry-card admin-sortable-entry" data-sortable-entry>
+                                        <div class="admin-entry-card-heading"><button class="button button-quiet admin-drag-handle" type="button" data-drag-handle title="Geser untuk mengurutkan" aria-label="Ubah urutan keahlian" aria-keyshortcuts="ArrowUp ArrowDown"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="5" r="1" fill="currentColor"/><circle cx="16" cy="5" r="1" fill="currentColor"/><circle cx="8" cy="12" r="1" fill="currentColor"/><circle cx="16" cy="12" r="1" fill="currentColor"/><circle cx="8" cy="19" r="1" fill="currentColor"/><circle cx="16" cy="19" r="1" fill="currentColor"/></svg></button><strong data-entry-title>Keahlian {{ $loop->iteration }}</strong><button class="button button-danger" type="button" data-remove-entry>Hapus</button></div>
                                         <div class="admin-entry-fields admin-form-grid admin-entry-fields-single">
                                             <label>Nama keahlian<input name="skills[{{ $index }}][name]" value="{{ data_get($item, 'name') }}" maxlength="255" placeholder="Contoh: Laravel"></label>
                                         </div>
@@ -164,8 +164,8 @@
                                 @endforeach
                             </div>
                             <template data-entry-template="skills">
-                                <fieldset class="admin-entry-card">
-                                    <div class="admin-entry-card-heading"><strong data-entry-title>Keahlian baru</strong><button class="button button-danger" type="button" data-remove-entry>Hapus</button></div>
+                                <fieldset class="admin-entry-card admin-sortable-entry" data-sortable-entry>
+                                    <div class="admin-entry-card-heading"><button class="button button-quiet admin-drag-handle" type="button" data-drag-handle title="Geser untuk mengurutkan" aria-label="Ubah urutan keahlian" aria-keyshortcuts="ArrowUp ArrowDown"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="5" r="1" fill="currentColor"/><circle cx="16" cy="5" r="1" fill="currentColor"/><circle cx="8" cy="12" r="1" fill="currentColor"/><circle cx="16" cy="12" r="1" fill="currentColor"/><circle cx="8" cy="19" r="1" fill="currentColor"/><circle cx="16" cy="19" r="1" fill="currentColor"/></svg></button><strong data-entry-title>Keahlian baru</strong><button class="button button-danger" type="button" data-remove-entry>Hapus</button></div>
                                     <div class="admin-entry-fields admin-form-grid admin-entry-fields-single">
                                         <label>Nama keahlian<input name="skills[__INDEX__][name]" maxlength="255" placeholder="Contoh: Laravel"></label>
                                     </div>
@@ -174,11 +174,11 @@
                             <div class="admin-form-footer admin-content-save"><button class="button button-primary" type="submit">Simpan keahlian</button></div>
                         </section>
                         <section class="admin-content-group" id="content-panel-experiences" role="tabpanel" aria-labelledby="content-tab-experiences" tabindex="0" data-content-panel="experiences" @if($activeContentTab !== 'experiences') hidden @endif>
-                            <header class="admin-content-heading"><div><h2 id="experiences-heading">Pengalaman organisasi</h2><p>Tambahkan organisasi, lalu kelola peran atau kegiatan beserta periodenya.</p></div><button class="button button-quiet" type="button" data-add-entry="experiences">+ Tambah organisasi</button></header>
+                            <header class="admin-content-heading"><div><h2 id="experiences-heading">Pengalaman organisasi</h2><p>Tambahkan organisasi dan peran atau kegiatan, lalu geser ikon titik untuk mengatur urutannya.</p></div><button class="button button-quiet" type="button" data-add-entry="experiences">+ Tambah organisasi</button></header>
                             <div class="admin-entry-list" data-entry-list="experiences">
                                 @foreach($contentEntries['experiences'] as $index => $organization)
-                                    <fieldset class="admin-entry-card admin-organization-card">
-                                        <div class="admin-entry-card-heading"><strong data-entry-title>Organisasi {{ $loop->iteration }}</strong><button class="button button-danger" type="button" data-remove-entry>Hapus organisasi</button></div>
+                                    <fieldset class="admin-entry-card admin-organization-card admin-sortable-entry" data-sortable-entry>
+                                        <div class="admin-entry-card-heading"><button class="button button-quiet admin-drag-handle" type="button" data-drag-handle title="Geser untuk mengurutkan" aria-label="Ubah urutan organisasi" aria-keyshortcuts="ArrowUp ArrowDown"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="5" r="1" fill="currentColor"/><circle cx="16" cy="5" r="1" fill="currentColor"/><circle cx="8" cy="12" r="1" fill="currentColor"/><circle cx="16" cy="12" r="1" fill="currentColor"/><circle cx="8" cy="19" r="1" fill="currentColor"/><circle cx="16" cy="19" r="1" fill="currentColor"/></svg></button><strong data-entry-title>Organisasi {{ $loop->iteration }}</strong><button class="button button-danger" type="button" data-remove-entry>Hapus organisasi</button></div>
                                         <div class="admin-entry-fields admin-form-grid admin-entry-fields-single">
                                             <label>Nama organisasi<input name="experiences[{{ $index }}][organization]" value="{{ data_get($organization, 'organization') }}" maxlength="255" placeholder="Nama organisasi"></label>
                                         </div>
@@ -186,8 +186,8 @@
                                             <div class="admin-roles-heading"><strong>Peran / Kegiatan</strong><button class="button button-quiet" type="button" data-add-role>+ Tambah peran / kegiatan</button></div>
                                             <div class="admin-role-list" data-role-list>
                                                 @foreach(data_get($organization, 'roles', []) as $roleIndex => $role)
-                                                    <fieldset class="admin-role-card" data-role-entry>
-                                                        <div class="admin-role-card-heading"><strong data-role-title>Peran / Kegiatan {{ $loop->iteration }}</strong><button class="button button-danger" type="button" data-remove-role>Hapus peran</button></div>
+                                                    <fieldset class="admin-role-card admin-sortable-entry" data-role-entry data-sortable-entry>
+                                                        <div class="admin-role-card-heading"><button class="button button-quiet admin-drag-handle" type="button" data-drag-handle title="Geser untuk mengurutkan" aria-label="Ubah urutan peran atau kegiatan" aria-keyshortcuts="ArrowUp ArrowDown"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="5" r="1" fill="currentColor"/><circle cx="16" cy="5" r="1" fill="currentColor"/><circle cx="8" cy="12" r="1" fill="currentColor"/><circle cx="16" cy="12" r="1" fill="currentColor"/><circle cx="8" cy="19" r="1" fill="currentColor"/><circle cx="16" cy="19" r="1" fill="currentColor"/></svg></button><strong data-role-title>Peran / Kegiatan {{ $loop->iteration }}</strong><button class="button button-danger" type="button" data-remove-role>Hapus peran</button></div>
                                                         <div class="admin-entry-fields admin-form-grid">
                                                             <label>Peran / kegiatan<input name="experiences[{{ $index }}][roles][{{ $roleIndex }}][title]" value="{{ data_get($role, 'title') }}" maxlength="255" placeholder="Contoh: Anggota, Sekretaris"></label>
                                                             <label>Periode<input name="experiences[{{ $index }}][roles][{{ $roleIndex }}][period]" value="{{ data_get($role, 'period') }}" maxlength="255" placeholder="2024 - 2025"></label>
@@ -196,8 +196,8 @@
                                                 @endforeach
                                             </div>
                                             <template data-role-template>
-                                                <fieldset class="admin-role-card" data-role-entry>
-                                                    <div class="admin-role-card-heading"><strong data-role-title>Peran / Kegiatan baru</strong><button class="button button-danger" type="button" data-remove-role>Hapus peran</button></div>
+                                                <fieldset class="admin-role-card admin-sortable-entry" data-role-entry data-sortable-entry>
+                                                    <div class="admin-role-card-heading"><button class="button button-quiet admin-drag-handle" type="button" data-drag-handle title="Geser untuk mengurutkan" aria-label="Ubah urutan peran atau kegiatan" aria-keyshortcuts="ArrowUp ArrowDown"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="5" r="1" fill="currentColor"/><circle cx="16" cy="5" r="1" fill="currentColor"/><circle cx="8" cy="12" r="1" fill="currentColor"/><circle cx="16" cy="12" r="1" fill="currentColor"/><circle cx="8" cy="19" r="1" fill="currentColor"/><circle cx="16" cy="19" r="1" fill="currentColor"/></svg></button><strong data-role-title>Peran / Kegiatan baru</strong><button class="button button-danger" type="button" data-remove-role>Hapus peran</button></div>
                                                     <div class="admin-entry-fields admin-form-grid">
                                                         <label>Peran / kegiatan<input name="experiences[{{ $index }}][roles][__ROLE_INDEX__][title]" maxlength="255" placeholder="Contoh: Anggota, Sekretaris"></label>
                                                         <label>Periode<input name="experiences[{{ $index }}][roles][__ROLE_INDEX__][period]" maxlength="255" placeholder="2024 - 2025"></label>
@@ -209,16 +209,16 @@
                                 @endforeach
                             </div>
                             <template data-entry-template="experiences">
-                                <fieldset class="admin-entry-card admin-organization-card">
-                                    <div class="admin-entry-card-heading"><strong data-entry-title>Organisasi baru</strong><button class="button button-danger" type="button" data-remove-entry>Hapus organisasi</button></div>
+                                <fieldset class="admin-entry-card admin-organization-card admin-sortable-entry" data-sortable-entry>
+                                    <div class="admin-entry-card-heading"><button class="button button-quiet admin-drag-handle" type="button" data-drag-handle title="Geser untuk mengurutkan" aria-label="Ubah urutan organisasi" aria-keyshortcuts="ArrowUp ArrowDown"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="5" r="1" fill="currentColor"/><circle cx="16" cy="5" r="1" fill="currentColor"/><circle cx="8" cy="12" r="1" fill="currentColor"/><circle cx="16" cy="12" r="1" fill="currentColor"/><circle cx="8" cy="19" r="1" fill="currentColor"/><circle cx="16" cy="19" r="1" fill="currentColor"/></svg></button><strong data-entry-title>Organisasi baru</strong><button class="button button-danger" type="button" data-remove-entry>Hapus organisasi</button></div>
                                     <div class="admin-entry-fields admin-form-grid admin-entry-fields-single">
                                         <label>Nama organisasi<input name="experiences[__INDEX__][organization]" maxlength="255" placeholder="Nama organisasi"></label>
                                     </div>
                                     <div class="admin-roles">
                                         <div class="admin-roles-heading"><strong>Peran / Kegiatan</strong><button class="button button-quiet" type="button" data-add-role>+ Tambah peran / kegiatan</button></div>
                                         <div class="admin-role-list" data-role-list>
-                                            <fieldset class="admin-role-card" data-role-entry>
-                                                <div class="admin-role-card-heading"><strong data-role-title>Peran / Kegiatan 1</strong><button class="button button-danger" type="button" data-remove-role>Hapus peran</button></div>
+                                            <fieldset class="admin-role-card admin-sortable-entry" data-role-entry data-sortable-entry>
+                                                <div class="admin-role-card-heading"><button class="button button-quiet admin-drag-handle" type="button" data-drag-handle title="Geser untuk mengurutkan" aria-label="Ubah urutan peran atau kegiatan" aria-keyshortcuts="ArrowUp ArrowDown"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="5" r="1" fill="currentColor"/><circle cx="16" cy="5" r="1" fill="currentColor"/><circle cx="8" cy="12" r="1" fill="currentColor"/><circle cx="16" cy="12" r="1" fill="currentColor"/><circle cx="8" cy="19" r="1" fill="currentColor"/><circle cx="16" cy="19" r="1" fill="currentColor"/></svg></button><strong data-role-title>Peran / Kegiatan 1</strong><button class="button button-danger" type="button" data-remove-role>Hapus peran</button></div>
                                                 <div class="admin-entry-fields admin-form-grid">
                                                     <label>Peran / kegiatan<input name="experiences[__INDEX__][roles][0][title]" maxlength="255" placeholder="Contoh: Anggota, Sekretaris"></label>
                                                     <label>Periode<input name="experiences[__INDEX__][roles][0][period]" maxlength="255" placeholder="2024 - 2025"></label>
@@ -226,8 +226,8 @@
                                             </fieldset>
                                         </div>
                                         <template data-role-template>
-                                            <fieldset class="admin-role-card" data-role-entry>
-                                                <div class="admin-role-card-heading"><strong data-role-title>Peran / Kegiatan baru</strong><button class="button button-danger" type="button" data-remove-role>Hapus peran</button></div>
+                                            <fieldset class="admin-role-card admin-sortable-entry" data-role-entry data-sortable-entry>
+                                                <div class="admin-role-card-heading"><button class="button button-quiet admin-drag-handle" type="button" data-drag-handle title="Geser untuk mengurutkan" aria-label="Ubah urutan peran atau kegiatan" aria-keyshortcuts="ArrowUp ArrowDown"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="5" r="1" fill="currentColor"/><circle cx="16" cy="5" r="1" fill="currentColor"/><circle cx="8" cy="12" r="1" fill="currentColor"/><circle cx="16" cy="12" r="1" fill="currentColor"/><circle cx="8" cy="19" r="1" fill="currentColor"/><circle cx="16" cy="19" r="1" fill="currentColor"/></svg></button><strong data-role-title>Peran / Kegiatan baru</strong><button class="button button-danger" type="button" data-remove-role>Hapus peran</button></div>
                                                 <div class="admin-entry-fields admin-form-grid">
                                                     <label>Peran / kegiatan<input name="experiences[__INDEX__][roles][__ROLE_INDEX__][title]" maxlength="255" placeholder="Contoh: Anggota, Sekretaris"></label>
                                                     <label>Periode<input name="experiences[__INDEX__][roles][__ROLE_INDEX__][period]" maxlength="255" placeholder="2024 - 2025"></label>
@@ -240,11 +240,11 @@
                             <div class="admin-form-footer admin-content-save"><button class="button button-primary" type="submit">Simpan pengalaman</button></div>
                         </section>
                         <section class="admin-content-group" id="content-panel-achievements" role="tabpanel" aria-labelledby="content-tab-achievements" tabindex="0" data-content-panel="achievements" @if($activeContentTab !== 'achievements') hidden @endif>
-                            <header class="admin-content-heading"><div><h2 id="achievements-heading">Prestasi</h2><p>Tambahkan nama prestasi beserta penyelenggara dan tahunnya.</p></div><button class="button button-quiet" type="button" data-add-entry="achievements">+ Tambah prestasi</button></header>
+                            <header class="admin-content-heading"><div><h2 id="achievements-heading">Prestasi</h2><p>Tambahkan nama prestasi beserta penyelenggara dan tahunnya, lalu geser ikon titik untuk mengatur urutan.</p></div><button class="button button-quiet" type="button" data-add-entry="achievements">+ Tambah prestasi</button></header>
                             <div class="admin-entry-list" data-entry-list="achievements">
                                 @foreach($contentEntries['achievements'] as $index => $item)
-                                    <fieldset class="admin-entry-card">
-                                        <div class="admin-entry-card-heading"><strong data-entry-title>Prestasi {{ $loop->iteration }}</strong><button class="button button-danger" type="button" data-remove-entry>Hapus</button></div>
+                                    <fieldset class="admin-entry-card admin-sortable-entry" data-sortable-entry>
+                                        <div class="admin-entry-card-heading"><button class="button button-quiet admin-drag-handle" type="button" data-drag-handle title="Geser untuk mengurutkan" aria-label="Ubah urutan prestasi" aria-keyshortcuts="ArrowUp ArrowDown"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="5" r="1" fill="currentColor"/><circle cx="16" cy="5" r="1" fill="currentColor"/><circle cx="8" cy="12" r="1" fill="currentColor"/><circle cx="16" cy="12" r="1" fill="currentColor"/><circle cx="8" cy="19" r="1" fill="currentColor"/><circle cx="16" cy="19" r="1" fill="currentColor"/></svg></button><strong data-entry-title>Prestasi {{ $loop->iteration }}</strong><button class="button button-danger" type="button" data-remove-entry>Hapus</button></div>
                                         <div class="admin-entry-fields admin-form-grid">
                                             <label>Nama prestasi<input name="achievements[{{ $index }}][title]" value="{{ data_get($item, 'title') }}" maxlength="255" placeholder="Nama penghargaan atau prestasi"></label>
                                             <label>Penyelenggara<input name="achievements[{{ $index }}][issuer]" value="{{ data_get($item, 'issuer') }}" maxlength="255" placeholder="Nama penyelenggara"></label>
@@ -254,8 +254,8 @@
                                 @endforeach
                             </div>
                             <template data-entry-template="achievements">
-                                <fieldset class="admin-entry-card">
-                                    <div class="admin-entry-card-heading"><strong data-entry-title>Prestasi baru</strong><button class="button button-danger" type="button" data-remove-entry>Hapus</button></div>
+                                <fieldset class="admin-entry-card admin-sortable-entry" data-sortable-entry>
+                                    <div class="admin-entry-card-heading"><button class="button button-quiet admin-drag-handle" type="button" data-drag-handle title="Geser untuk mengurutkan" aria-label="Ubah urutan prestasi" aria-keyshortcuts="ArrowUp ArrowDown"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="5" r="1" fill="currentColor"/><circle cx="16" cy="5" r="1" fill="currentColor"/><circle cx="8" cy="12" r="1" fill="currentColor"/><circle cx="16" cy="12" r="1" fill="currentColor"/><circle cx="8" cy="19" r="1" fill="currentColor"/><circle cx="16" cy="19" r="1" fill="currentColor"/></svg></button><strong data-entry-title>Prestasi baru</strong><button class="button button-danger" type="button" data-remove-entry>Hapus</button></div>
                                     <div class="admin-entry-fields admin-form-grid">
                                         <label>Nama prestasi<input name="achievements[__INDEX__][title]" maxlength="255" placeholder="Nama penghargaan atau prestasi"></label>
                                         <label>Penyelenggara<input name="achievements[__INDEX__][issuer]" maxlength="255" placeholder="Nama penyelenggara"></label>

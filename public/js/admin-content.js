@@ -55,6 +55,136 @@
         });
     };
 
+    const refreshRoleOrder = (list, organizationIndex) => {
+        [...list.children]
+            .filter((entry) => entry.matches('[data-role-entry]'))
+            .forEach((entry, roleIndex) => {
+                entry.querySelectorAll('[name]').forEach((field) => {
+                    field.name = field.name.replace(
+                        /^experiences\[\d+\]\[roles\]\[\d+\]/,
+                        `experiences[${organizationIndex}][roles][${roleIndex}]`,
+                    );
+                });
+            });
+        refreshRoleLabels(list);
+    };
+
+    const refreshEntryOrder = (list) => {
+        const type = list.dataset.entryList;
+        [...list.children]
+            .filter((entry) => entry.matches('[data-sortable-entry]'))
+            .forEach((entry, index) => {
+                entry.querySelectorAll('[name]').forEach((field) => {
+                    field.name = field.name.replace(
+                        new RegExp(`^${type}\\[\\d+\\]`),
+                        `${type}[${index}]`,
+                    );
+                });
+                const roles = entry.querySelector('[data-role-list]');
+                if (roles) {
+                    refreshRoleOrder(roles, index);
+                }
+            });
+        refreshLabels(list);
+    };
+
+    const refreshSortableList = (list) => {
+        if (list.matches('[data-entry-list]')) {
+            refreshEntryOrder(list);
+        } else if (list.matches('[data-role-list]')) {
+            const organization = list.closest('[data-sortable-entry]');
+            const organizationIndex = Number(
+                organization?.querySelector('[name^="experiences["]')?.name.match(/^experiences\[(\d+)\]/)?.[1],
+            );
+            refreshRoleOrder(list, Number.isFinite(organizationIndex) ? organizationIndex : 0);
+        }
+    };
+
+    let activeDrag = null;
+
+    document.addEventListener('pointerdown', (event) => {
+        if (!(event.target instanceof Element) || event.button !== 0) {
+            return;
+        }
+
+        const handle = event.target.closest('[data-drag-handle]');
+        const entry = handle?.closest('[data-sortable-entry], [data-role-entry]');
+        const list = entry?.parentElement;
+        if (!handle || !entry || !list?.matches('[data-entry-list], [data-role-list]')) {
+            return;
+        }
+
+        event.preventDefault();
+        activeDrag = { entry, list, pointerId: event.pointerId };
+        entry.classList.add('is-dragging');
+        handle.setPointerCapture(event.pointerId);
+    });
+
+    document.addEventListener('pointermove', (event) => {
+        if (!activeDrag || activeDrag.pointerId !== event.pointerId) {
+            return;
+        }
+
+        event.preventDefault();
+        const selector = activeDrag.entry.matches('[data-role-entry]')
+            ? '[data-role-entry]'
+            : '[data-sortable-entry]';
+        const nextEntry = [...activeDrag.list.children]
+            .filter((entry) => entry !== activeDrag.entry && entry.matches(selector))
+            .find((entry) => {
+                const bounds = entry.getBoundingClientRect();
+                return event.clientY < bounds.top + bounds.height / 2;
+            });
+
+        if (nextEntry) {
+            activeDrag.list.insertBefore(activeDrag.entry, nextEntry);
+        } else {
+            activeDrag.list.append(activeDrag.entry);
+        }
+    });
+
+    const finishDrag = (event) => {
+        if (!activeDrag || activeDrag.pointerId !== event.pointerId) {
+            return;
+        }
+
+        const { entry, list } = activeDrag;
+        entry.classList.remove('is-dragging');
+        activeDrag = null;
+        refreshSortableList(list);
+    };
+
+    document.addEventListener('pointerup', finishDrag);
+    document.addEventListener('pointercancel', finishDrag);
+
+    document.addEventListener('keydown', (event) => {
+        if (!(event.target instanceof Element) || !event.target.matches('[data-drag-handle]')) {
+            return;
+        }
+        if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') {
+            return;
+        }
+
+        const entry = event.target.closest('[data-sortable-entry], [data-role-entry]');
+        const list = entry?.parentElement;
+        if (!entry || !list?.matches('[data-entry-list], [data-role-list]')) {
+            return;
+        }
+
+        event.preventDefault();
+        const sibling = event.key === 'ArrowUp' ? entry.previousElementSibling : entry.nextElementSibling;
+        if (!sibling || !sibling.matches('[data-sortable-entry], [data-role-entry]')) {
+            return;
+        }
+
+        if (event.key === 'ArrowUp') {
+            list.insertBefore(entry, sibling);
+        } else {
+            list.insertBefore(sibling, entry);
+        }
+        refreshSortableList(list);
+    });
+
     document.addEventListener('click', (event) => {
         if (!(event.target instanceof Element)) {
             return;
@@ -88,7 +218,7 @@
                 field.name = field.name.replace(/__ROLE_INDEX__/g, String(nextIndex));
             });
             list.append(role);
-            refreshRoleLabels(list);
+            refreshSortableList(list);
             list.lastElementChild?.querySelector('input')?.focus();
             return;
         }
@@ -122,7 +252,7 @@
                 });
             });
             list.append(entry);
-            refreshLabels(list);
+            refreshSortableList(list);
             list.lastElementChild?.querySelector('input, textarea')?.focus();
             return;
         }
@@ -133,7 +263,7 @@
             const list = role?.parentElement;
             role?.remove();
             if (list instanceof HTMLElement && list.matches('[data-role-list]')) {
-                refreshRoleLabels(list);
+                refreshSortableList(list);
             }
             return;
         }
@@ -144,7 +274,7 @@
             const list = entry?.parentElement;
             entry?.remove();
             if (list instanceof HTMLElement && list.matches('[data-entry-list]')) {
-                refreshLabels(list);
+                refreshSortableList(list);
             }
         }
     });

@@ -2,9 +2,8 @@
     const loader = document.getElementById('homeLoader');
     const value = document.getElementById('connectionValue');
     const fill = document.getElementById('connectionFill');
-    const note = document.getElementById('connectionNote');
 
-    if (!loader || !value || !fill || !note) {
+    if (!loader || !value || !fill) {
         return;
     }
 
@@ -17,9 +16,10 @@
     let lastProgressAt = performance.now();
     let progressAnimationActive = false;
 
-    const setMeter = (speed, label, detail) => {
-        value.textContent = label;
-        note.textContent = detail;
+    const setMeter = (speed, latency) => {
+        value.textContent = Number.isFinite(latency) && latency >= 0
+            ? `~${Math.round(latency)} ms`
+            : 'Tidak tersedia';
         networkSpeed = Number.isFinite(speed) && speed > 0 ? speed : null;
         const sweepDuration = networkSpeed === null
             ? 1.2
@@ -99,64 +99,41 @@
         };
     };
 
-    const networkTypeLabel = () => {
-        const labels = {
-            bluetooth: 'Bluetooth',
-            cellular: 'Data seluler',
-            ethernet: 'Ethernet',
-            wifi: 'Wi-Fi',
-            wimax: 'WiMAX',
-        };
-        const type = connection && typeof connection.type === 'string'
-            ? connection.type.toLowerCase()
-            : '';
+    const connectionLatency = () => (
+        connection && Number.isFinite(connection.rtt) && connection.rtt >= 0
+            ? connection.rtt
+            : null
+    );
 
-        return labels[type] || null;
+    const setMeasuredMeter = (speed, measuredLatency) => {
+        setMeter(speed, measuredLatency ?? connectionLatency());
     };
 
     const updateMeter = () => {
         if (!navigator.onLine) {
-            setMeter(null, 'Offline', 'Browser melaporkan tidak ada koneksi internet.');
+            setMeter(null, null);
             return;
         }
 
-        const networkType = networkTypeLabel();
         const measuredTransfer = estimateFromResources();
         if (measuredTransfer !== null) {
-            const details = [networkType
-                ? `Jenis jaringan: ${networkType}`
-                : 'Jenis jaringan tidak tersedia di browser'];
-            if (measuredTransfer.responseMs !== null) {
-                details.push(`Respons awal situs ~${Math.round(measuredTransfer.responseMs)} ms`);
-            }
-            details.push('diukur dari transfer aset halaman');
-            setMeter(measuredTransfer.speed, `~${measuredTransfer.speed.toFixed(1)} Mbps`, `${details.join(' · ')}.`);
+            setMeasuredMeter(measuredTransfer.speed, measuredTransfer.responseMs);
             return;
         }
 
         if (connection && Number.isFinite(connection.downlink) && connection.downlink > 0) {
-            const details = [
-                networkType ? `Jenis jaringan: ${networkType}` : 'Jenis jaringan tidak tersedia di browser',
-            ];
-            if (Number.isFinite(connection.rtt) && connection.rtt > 0) {
-                details.push(`RTT browser ~${Math.round(connection.rtt)} ms`);
-            }
-            details.push('kecepatan estimasi browser');
-            setMeter(connection.downlink, `~${connection.downlink.toFixed(1)} Mbps`, `${details.join(' · ')}.`);
+            setMeasuredMeter(connection.downlink, connectionLatency());
             return;
         }
 
         if (connection && connection.effectiveType) {
             const estimatedSpeeds = { 'slow-2g': 0.05, '2g': 0.15, '3g': 0.7, '4g': 5 };
             const estimatedSpeed = estimatedSpeeds[connection.effectiveType.toLowerCase()] ?? null;
-            const type = networkType ? `Jenis jaringan: ${networkType}. ` : 'Jenis jaringan tidak tersedia di browser. ';
-            setMeter(estimatedSpeed, 'Online', `${type}Progres memakai estimasi kualitas koneksi browser.`);
+            setMeasuredMeter(estimatedSpeed, connectionLatency());
             return;
         }
 
-        setMeter(null, 'Online', networkType
-            ? `Jenis jaringan: ${networkType}. Data kecepatan tidak tersedia di browser.`
-            : 'Jenis jaringan dan kecepatan tidak tersedia di browser.');
+        setMeasuredMeter(null, null);
     };
 
     const hideLoader = () => {

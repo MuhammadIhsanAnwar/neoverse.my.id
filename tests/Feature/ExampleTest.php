@@ -67,6 +67,8 @@ class ExampleTest extends TestCase
             ->assertSee('home-loader-logo', false)
             ->assertSee('connection-meter', false)
             ->assertSee('connectionValue', false)
+            ->assertSee('<span>Latensi</span>', false)
+            ->assertDontSee('connectionNote', false)
             ->assertSee('connectionFill', false)
             ->assertSee('role="progressbar"', false)
             ->assertSee('aria-label="Perkiraan progres pemuatan"', false)
@@ -295,7 +297,9 @@ class ExampleTest extends TestCase
         $this->assertDatabaseCount('experiences', 5);
         $this->assertDatabaseCount('achievements', 5);
         $this->get('/admin/content')->assertOk()
-            ->assertSee('name="active_tab" value="skills" data-active-content-tab', false);
+            ->assertSee('name="active_tab" value="skills" data-active-content-tab', false)
+            ->assertSee('data-drag-handle', false)
+            ->assertSee('ikon titik untuk mengatur urutan');
     }
 
     public function test_experience_organization_requires_at_least_one_role(): void
@@ -350,6 +354,7 @@ class ExampleTest extends TestCase
             'active_tab' => 'education',
             'education' => [
                 ['level' => 'S1', 'institution' => 'Universitas Sumatera Utara', 'period' => '2025 - sekarang'],
+                ['level' => 'SMA', 'institution' => 'MAN Asahan', 'period' => '2022 - 2025'],
             ],
         ])->assertRedirect();
         $this->put('/admin/content', [
@@ -382,6 +387,7 @@ class ExampleTest extends TestCase
             'active_tab' => 'achievements',
             'achievements' => [
                 ['title' => 'Juara', 'issuer' => 'Kampus', 'period' => '2026'],
+                ['title' => 'Finalis', 'issuer' => 'Kompetisi', 'period' => '2025'],
             ],
         ])->assertRedirect();
 
@@ -405,10 +411,26 @@ class ExampleTest extends TestCase
         ])->assertRedirect();
 
         $this->assertDatabaseHas('profiles', ['name' => 'Muhammad Ihsan Anwar Updated']);
-        $this->assertDatabaseCount('education', 1);
+        $this->assertDatabaseCount('education', 2);
+        $this->assertSame(
+            ['Universitas Sumatera Utara', 'MAN Asahan'],
+            DB::table('education')->orderBy('sort_order')->pluck('institution')->all(),
+        );
         $this->assertDatabaseCount('skills', 3);
+        $this->assertSame(
+            ['Laravel', 'PHP', 'MySQL'],
+            DB::table('skills')->orderBy('sort_order')->pluck('name')->all(),
+        );
         $this->assertDatabaseCount('experiences', 3);
+        $this->assertSame(
+            ['Neoverse', 'BEM USU'],
+            DB::table('organizations')->orderBy('sort_order')->pluck('name')->all(),
+        );
         $organizationId = DB::table('organizations')->where('name', 'Neoverse')->value('id');
+        $this->assertSame(
+            ['Developer', 'UI Designer'],
+            DB::table('experiences')->where('organization_id', $organizationId)->orderBy('sort_order')->pluck('title')->all(),
+        );
         $this->assertDatabaseHas('experiences', [
             'organization_id' => $organizationId,
             'title' => 'Developer',
@@ -421,7 +443,10 @@ class ExampleTest extends TestCase
             ->assertSee('value="Developer"', false)
             ->assertSee('name="experiences[0][roles][1][title]"', false)
             ->assertSee('value="Laravel"', false);
-        $this->assertDatabaseHas('achievements', ['title' => 'Juara']);
+        $this->assertSame(
+            ['Juara', 'Finalis'],
+            DB::table('achievements')->orderBy('sort_order')->pluck('title')->all(),
+        );
         $this->assertDatabaseHas('contacts', ['email' => 'ihsan@example.com']);
         $homepage = $this->get('/')->assertOk()
             ->assertSee('Developer')
