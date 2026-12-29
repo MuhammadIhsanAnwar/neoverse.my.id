@@ -138,7 +138,11 @@ html.home-loaded .home-loader { opacity: 0; visibility: hidden; pointer-events: 
 .experience-section { background: var(--surface); }
 .journey-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 22px; }
 .journey-panel, .achievement-panel { border-color: #e7edf4; }
-.journey-organization + .journey-organization { margin-top: 12px; padding-top: 12px; border-top: 1px solid #edf1f5; }
+.journey-organizations { display: flex; gap: 12px; overflow-x: auto; padding: 2px 3px 12px; scroll-snap-type: x mandatory; scrollbar-color: #a9c8fb #edf3fa; scrollbar-width: thin; }
+.journey-organizations:focus-visible { outline: 3px solid rgb(57 132 255 / 38%); outline-offset: 3px; }
+.journey-organization { flex: 0 0 100%; min-width: 0; padding: 17px; border: 1px solid #d5e2f2; border-left: 4px solid #3984ff; border-radius: 12px; background: linear-gradient(145deg, #f8fbff, #f0f6ff); box-shadow: 0 5px 16px rgb(16 42 70 / 5%); scroll-snap-align: start; }
+.journey-organization:nth-child(3n + 2) { border-left-color: #9a6be8; background: linear-gradient(145deg, #fcfaff, #f5f0ff); }
+.journey-organization:nth-child(3n) { border-left-color: #2ca98d; background: linear-gradient(145deg, #f8fdfb, #ecf8f4); }
 .journey-organization-title { margin: 0 0 3px; color: var(--ink); font-size: 14px; }
 .journey-item { position: relative; display: grid; grid-template-columns: 18px 1fr; gap: 12px; padding: 12px 0 8px; }
 .journey-organization .journey-item { padding: 8px 0 6px; }
@@ -159,7 +163,7 @@ html.home-loaded .home-loader { opacity: 0; visibility: hidden; pointer-events: 
 .projects-heading { display: flex; justify-content: space-between; align-items: end; }
 .project-count { margin-bottom: 7px; color: #8291a3; font-size: 10px; font-weight: 800; letter-spacing: 1.7px; }
 .project-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 23px; }
-.project-card { overflow: hidden; border: 1px solid var(--line); border-radius: 15px; background: #fff; box-shadow: 0 12px 35px rgb(16 42 70 / 5%); transition: transform .25s ease, box-shadow .25s ease; }
+.project-card { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: 15px; background: #fff; box-shadow: 0 12px 35px rgb(16 42 70 / 5%); transition: transform .25s ease, box-shadow .25s ease; }
 .project-card:hover { transform: translateY(-7px); box-shadow: 0 22px 50px rgb(16 42 70 / 12%); }
 .project-image { position: relative; display: grid; height: 205px; overflow: hidden; place-items: center; background: linear-gradient(135deg, #e8f1ff, #dceaf5); text-decoration: none; }
 .project-image img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
@@ -167,14 +171,14 @@ html.home-loaded .home-loader { opacity: 0; visibility: hidden; pointer-events: 
 .project-image-placeholder { color: rgb(40 116 240 / 30%); font-size: 65px; font-weight: 850; }
 .project-arrow { position: absolute; right: 13px; bottom: 13px; display: grid; width: 36px; height: 36px; place-items: center; border-radius: 50%; color: #fff; background: var(--blue); opacity: 0; transform: translateY(5px); transition: opacity .2s ease, transform .2s ease; }
 .project-card:hover .project-arrow { opacity: 1; transform: translateY(0); }
-.project-body { padding: 20px; }
+.project-body { display: flex; flex: 1; flex-direction: column; padding: 20px; }
 .project-title-line { display: flex; align-items: start; justify-content: space-between; gap: 8px; }
 .project-body h3 { margin: 0; font-size: 16px; letter-spacing: -.3px; }
 .project-body > p { min-height: 58px; margin: 10px 0 15px; color: var(--muted); font-size: 12px; line-height: 1.7; }
 .featured-badge { flex: 0 0 auto; padding: 5px 8px; border-radius: 999px; color: #2364c9; background: #edf4ff; font-size: 9px; font-weight: 800; }
 .project-tags { gap: 6px; }
 .project-tags span { padding: 6px 8px; font-size: 9px; }
-.project-links { display: flex; gap: 9px; margin-top: 16px; padding-top: 13px; border-top: 1px solid #edf1f5; }
+.project-links { display: flex; gap: 9px; margin-top: auto; padding-top: 13px; border-top: 1px solid #edf1f5; }
 .project-links a { display: inline-flex; min-height: 38px; flex: 1 1 0; align-items: center; justify-content: center; gap: 8px; padding: 0 11px; border: 1px solid #dce5f2; border-radius: 9px; color: #27446e; background: #f5f8fc; font-size: 11px; font-weight: 800; text-decoration: none; transition: background .2s ease, border-color .2s ease, box-shadow .2s ease, color .2s ease, transform .2s ease; }
 .project-links .project-link-demo { border-color: var(--blue); color: #fff; background: var(--blue); box-shadow: 0 5px 13px rgb(7 94 232 / 18%); }
 .project-links .project-link-demo:hover { transform: translateY(-2px); border-color: #064fc6; color: #fff; background: #064fc6; box-shadow: 0 8px 18px rgb(7 94 232 / 25%); }

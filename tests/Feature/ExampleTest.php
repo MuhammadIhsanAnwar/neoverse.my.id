@@ -58,6 +58,8 @@ class ExampleTest extends TestCase
             ->assertSee('Memory Match')
             ->assertSee('Urutan Warna')
             ->assertSee('Reaction Time')
+            ->assertSee('data-organization-carousel', false)
+            ->assertSee('class="journey-organization"', false)
             ->assertSee('muhammadihsananwar3@gmail.com')
             ->assertSee('Medan, Sumatera Utara')
             ->assertSee('https://wa.me/6285279788815')

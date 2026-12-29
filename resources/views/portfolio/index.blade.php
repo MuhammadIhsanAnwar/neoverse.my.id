@@ -13,6 +13,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,600;1,700;1,800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/portfolio.css') }}?v={{ filemtime(public_path('css/portfolio.css')) }}">
     <script src="{{ asset('js/portfolio-games.js') }}" defer></script>
+    <script src="{{ asset('js/organization-carousel.js') }}?v={{ filemtime(public_path('js/organization-carousel.js')) }}" defer></script>
     <script src="{{ asset('js/home-loader.js') }}?v={{ filemtime(public_path('js/home-loader.js')) }}" defer></script>
     <script src="{{ asset('js/page-transitions.js') }}" defer></script>
 </head>
@@ -115,19 +116,26 @@
         <div class="journey-grid">
             <article class="journey-panel reveal">
                 <h3>Pengalaman organisasi</h3>
-                @forelse($profile->experiences->groupBy('organization')->reverse() as $organization => $items)
-                    <div class="journey-organization">
-                        <h4 class="journey-organization-title">{{ $organization ?: 'Organisasi lain' }}</h4>
-                        @foreach($items->sortByDesc('sort_order') as $item)
-                            <div class="journey-item">
-                                <span class="journey-line"></span>
-                                <div><small>{{ $item->period }}</small><h5>{{ $item->title }}</h5>@if($item->description)<p class="journey-description">{{ $item->description }}</p>@endif</div>
-                            </div>
+                @php
+                    $organizationGroups = $profile->experiences->groupBy('organization')->reverse();
+                @endphp
+                @if($organizationGroups->isNotEmpty())
+                    <div class="journey-organizations" data-organization-carousel role="region" aria-label="Pengalaman organisasi, gulir ke samping" tabindex="0">
+                        @foreach($organizationGroups as $organization => $items)
+                            <section class="journey-organization">
+                                <h4 class="journey-organization-title">{{ $organization ?: 'Organisasi lain' }}</h4>
+                                @foreach($items->sortByDesc('sort_order') as $item)
+                                    <div class="journey-item">
+                                        <span class="journey-line"></span>
+                                        <div><small>{{ $item->period }}</small><h5>{{ $item->title }}</h5>@if($item->description)<p class="journey-description">{{ $item->description }}</p>@endif</div>
+                                    </div>
+                                @endforeach
+                            </section>
                         @endforeach
                     </div>
-                @empty
+                @else
                     <p class="muted">Pengalaman akan segera diperbarui.</p>
-                @endforelse
+                @endif
             </article>
             <article class="achievement-panel reveal">
                 <h3>Pencapaian</h3>
