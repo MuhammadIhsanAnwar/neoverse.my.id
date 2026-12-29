@@ -98,6 +98,7 @@ return [
     'cipher' => 'AES-256-CBC',
 
     'key' => env('APP_KEY'),
+    'artisan_console_pin' => env('ARTISAN_CONSOLE_PIN'),
 
     'previous_keys' => [
         ...array_filter(
