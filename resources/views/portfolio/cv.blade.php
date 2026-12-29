@@ -52,17 +52,26 @@
         <h2>Tentang Saya</h2>
         <p>{{ $profile->about }}</p>
         <h2>Pendidikan</h2>
-        @foreach($profile->education as $item)
+        @foreach($profile->education->sortByDesc('sort_order') as $item)
             <div class="cv-entry"><strong>{{ $item->level }} - {{ $item->institution }}</strong><span>{{ $item->period }}</span></div>
         @endforeach
         <h2>Keahlian</h2>
-        <div class="tags">@foreach($profile->skills as $skill)<span>{{ $skill->name }}</span>@endforeach</div>
+        <div class="tags">@foreach($profile->skills->sortByDesc('sort_order') as $skill)<span>{{ $skill->name }}</span>@endforeach</div>
         <h2>Pengalaman Organisasi</h2>
-        @foreach($profile->experiences as $item)
-            <div class="cv-entry"><strong>{{ $item->title }} - {{ $item->organization }}</strong><span>{{ $item->period }}</span>@if($item->description)<p>{{ $item->description }}</p>@endif</div>
+        @foreach($profile->experiences->groupBy('organization')->reverse() as $organization => $items)
+            <section class="cv-organization">
+                <h3>{{ $organization }}</h3>
+                @foreach($items->sortByDesc('sort_order') as $item)
+                    <div class="cv-entry">
+                        <strong>{{ $item->title }}</strong>
+                        <span>{{ $item->period }}</span>
+                        @if($item->description)<p>{{ $item->description }}</p>@endif
+                    </div>
+                @endforeach
+            </section>
         @endforeach
         <h2>Prestasi</h2>
-        @foreach($profile->achievements as $item)
+        @foreach($profile->achievements->sortByDesc('sort_order') as $item)
             <div class="cv-entry"><strong>{{ $item->title }}</strong><span>{{ $item->issuer }} {{ $item->period }}</span></div>
         @endforeach
     </section>

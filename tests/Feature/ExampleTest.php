@@ -596,6 +596,16 @@ class ExampleTest extends TestCase
             ['Juara', 'Finalis'],
             DB::table('achievements')->orderByDesc('sort_order')->pluck('title')->all(),
         );
+        $cvPage = $this->get('/cv')->assertOk()
+            ->assertSee('<section class="cv-organization">', false)
+            ->assertSee('<h3>Neoverse</h3>', false)
+            ->assertSee('<h3>BEM USU</h3>', false);
+        $cvHtml = $cvPage->getContent();
+        $this->assertLessThan(strpos($cvHtml, 'SMA - MAN Asahan'), strpos($cvHtml, 'S1 - Universitas Sumatera Utara'));
+        $this->assertLessThan(strpos($cvHtml, '<span>PHP</span>'), strpos($cvHtml, '<span>Laravel</span>'));
+        $this->assertLessThan(strpos($cvHtml, '<h3>BEM USU</h3>'), strpos($cvHtml, '<h3>Neoverse</h3>'));
+        $this->assertLessThan(strpos($cvHtml, '<strong>UI Designer</strong>'), strpos($cvHtml, '<strong>Developer</strong>'));
+        $this->assertLessThan(strpos($cvHtml, '<strong>Finalis</strong>'), strpos($cvHtml, '<strong>Juara</strong>'));
         $this->assertDatabaseHas('contacts', ['email' => 'ihsan@example.com']);
         $homepage = $this->get('/')->assertOk()
             ->assertSee('Developer')
