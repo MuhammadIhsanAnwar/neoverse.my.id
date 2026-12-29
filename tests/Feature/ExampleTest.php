@@ -6,6 +6,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -48,6 +49,7 @@ class ExampleTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertDontSee('PORTOFOLIO ·')
+            ->assertDontSee('hero-stats', false)
             ->assertSee('Medan, Sumatera Utara, Indonesia')
             ->assertSee('data-icon="bird"', false)
             ->assertSee('Flappy Bird')
@@ -107,7 +109,10 @@ class ExampleTest extends TestCase
             ->assertSee(route('home').'#about')
             ->assertSee(route('home').'#games')
             ->assertSee(route('home').'#contact');
-        $this->getJson('/api/profile')->assertOk()->assertJsonStructure(['name', 'email']);
+        $this->getJson('/api/profile')
+            ->assertOk()
+            ->assertJsonStructure(['name', 'email'])
+            ->assertJsonPath('experiences.0.organization', 'Badan Eksekutif Mahasiswa Universitas Sumatera Utara');
         $this->getJson('/api/projects')->assertOk()->assertJsonStructure(['success', 'data']);
     }
 
@@ -136,6 +141,16 @@ class ExampleTest extends TestCase
         $this->assertDatabaseCount('education', 2);
         $this->assertDatabaseCount('skills', 13);
         $this->assertDatabaseCount('experiences', 5);
+        $this->assertDatabaseCount('organizations', 5);
+        $this->assertFalse(Schema::hasColumn('experiences', 'profile_id'));
+        $this->assertFalse(Schema::hasColumn('experiences', 'organization'));
+        $organizationId = DB::table('organizations')
+            ->where('name', 'Badan Eksekutif Mahasiswa Universitas Sumatera Utara')
+            ->value('id');
+        $this->assertDatabaseHas('experiences', [
+            'organization_id' => $organizationId,
+            'title' => 'Staff Kementerian Media dan Informasi',
+        ]);
         $this->assertDatabaseCount('achievements', 5);
         $this->assertDatabaseCount('profile_photos', 3);
         $this->assertDatabaseCount('projects', 13);
@@ -298,6 +313,23 @@ class ExampleTest extends TestCase
         $this->assertDatabaseCount('experiences', 5);
     }
 
+    public function test_admin_rejects_duplicate_experience_organizations(): void
+    {
+        $this->withSession(['portfolio_admin_authenticated' => true])
+            ->from('/admin/content')
+            ->put('/admin/content', [
+                'active_tab' => 'experiences',
+                'experiences' => [
+                    ['organization' => 'Neoverse', 'roles' => [['title' => 'Developer']]],
+                    ['organization' => 'neoverse', 'roles' => [['title' => 'Designer']]],
+                ],
+            ])
+            ->assertSessionHasErrors('experiences.1.organization');
+
+        $this->assertDatabaseCount('experiences', 5);
+        $this->assertDatabaseCount('organizations', 5);
+    }
+
     public function test_admin_can_update_homepage_profile_content_and_project_uploads(): void
     {
         Storage::fake('public');
@@ -376,13 +408,14 @@ class ExampleTest extends TestCase
         $this->assertDatabaseCount('education', 1);
         $this->assertDatabaseCount('skills', 3);
         $this->assertDatabaseCount('experiences', 3);
+        $organizationId = DB::table('organizations')->where('name', 'Neoverse')->value('id');
         $this->assertDatabaseHas('experiences', [
-            'organization' => 'Neoverse',
+            'organization_id' => $organizationId,
             'title' => 'Developer',
             'period' => '2026 - sekarang',
             'description' => null,
         ]);
-        $this->assertDatabaseHas('experiences', ['organization' => 'Neoverse', 'title' => 'UI Designer']);
+        $this->assertDatabaseHas('experiences', ['organization_id' => $organizationId, 'title' => 'UI Designer']);
         $this->get('/admin/content')->assertOk()
             ->assertSee('value="Neoverse"', false)
             ->assertSee('value="Developer"', false)

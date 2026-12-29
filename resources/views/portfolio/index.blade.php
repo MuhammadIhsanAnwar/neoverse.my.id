@@ -58,11 +58,6 @@
                     <a class="button button-primary" href="#projects">Jelajahi proyek <span aria-hidden="true">↗</span></a>
                     <a class="button button-outline" href="{{ route('cv') }}" data-page-transition>Lihat CV</a>
                 </div>
-                <div class="hero-stats">
-                    <div><strong>{{ $projects->count() }}</strong><span>Proyek</span></div>
-                    <div><strong>{{ $profile->skills->count() }}</strong><span>Keahlian</span></div>
-                    <div><strong>{{ $profile->experiences->count() }}</strong><span>Pengalaman</span></div>
-                </div>
             </div>
             <div class="hero-visual reveal">
                 <div class="hero-orbit orbit-one"></div>

@@ -5,7 +5,6 @@ namespace Database\Seeders;
 use App\Models\Achievement;
 use App\Models\Contact;
 use App\Models\Education;
-use App\Models\Experience;
 use App\Models\Profile;
 use App\Models\Project;
 use App\Models\ProjectTechStack;
@@ -44,9 +43,13 @@ class DatabaseSeeder extends Seeder
         foreach (['Laravel', 'PHP', 'JavaScript', 'HTML', 'CSS', 'MySQL', 'Bootstrap', 'Git'] as $index => $name) {
             Skill::create(['profile_id' => $profile->id, 'name' => $name, 'sort_order' => $index]);
         }
-        foreach ([['Pengembangan Web', 'Neoverse', '2024 - Sekarang', 'Membangun dan memelihara aplikasi web.']] as $index => [$title, $organization, $period, $description]) {
-            Experience::create(['profile_id' => $profile->id, 'title' => $title, 'organization' => $organization, 'period' => $period, 'description' => $description, 'sort_order' => $index]);
-        }
+        $organization = $profile->organizations()->create(['name' => 'Neoverse', 'sort_order' => 0]);
+        $organization->roles()->create([
+            'title' => 'Pengembangan Web',
+            'period' => '2024 - Sekarang',
+            'description' => 'Membangun dan memelihara aplikasi web.',
+            'sort_order' => 0,
+        ]);
         foreach ([['Profil Digital', 'Neoverse', '2025']] as $index => [$title, $issuer, $period]) {
             Achievement::create(['profile_id' => $profile->id, 'title' => $title, 'issuer' => $issuer, 'period' => $period, 'sort_order' => $index]);
         }

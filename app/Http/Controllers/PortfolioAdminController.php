@@ -187,14 +187,19 @@ class PortfolioAdminController extends Controller
                     }
                     break;
                 case 'experiences':
-                    $profile->experiences()->delete();
-                    foreach ($rows as $index => $row) {
-                        $profile->experiences()->create([
-                            'organization' => $row['organization'],
-                            'title' => $row['title'],
-                            'period' => $row['period'] ?: null,
-                            'sort_order' => $index,
+                    $profile->organizations()->delete();
+                    foreach ($rows as $organizationIndex => $row) {
+                        $organization = $profile->organizations()->create([
+                            'name' => $row['organization'],
+                            'sort_order' => $organizationIndex,
                         ]);
+                        foreach ($row['roles'] as $roleIndex => $role) {
+                            $organization->roles()->create([
+                                'title' => $role['title'],
+                                'period' => $role['period'] ?: null,
+                                'sort_order' => $roleIndex,
+                            ]);
+                        }
                     }
                     break;
                 case 'achievements':
@@ -342,11 +347,12 @@ class PortfolioAdminController extends Controller
 
     /**
      * @param  array<int|string, array<string, mixed>>  $organizations
-     * @return list<array{organization: string, title: string, period: string}>
+     * @return list<array{organization: string, roles: list<array{title: string, period: string}>}>
      */
     private function normalizeExperienceOrganizations(array $organizations): array
     {
         $rows = [];
+        $organizationNames = [];
         foreach ($organizations as $index => $organization) {
             $name = trim((string) ($organization['organization'] ?? ''));
             $roles = \is_array($organization['roles'] ?? null) ? $organization['roles'] : [];
@@ -371,13 +377,18 @@ class PortfolioAdminController extends Controller
                 ]);
             }
 
-            foreach ($normalizedRoles as $role) {
-                $rows[] = [
-                    'organization' => $name,
-                    'title' => $role['title'],
-                    'period' => $role['period'],
-                ];
+            $nameKey = mb_strtolower($name);
+            if (isset($organizationNames[$nameKey])) {
+                throw ValidationException::withMessages([
+                    "experiences.{$index}.organization" => 'Organisasi ini sudah ada. Tambahkan peran di organisasi yang sudah terdaftar.',
+                ]);
             }
+            $organizationNames[$nameKey] = true;
+
+            $rows[] = [
+                'organization' => $name,
+                'roles' => $normalizedRoles,
+            ];
         }
 
         return $rows;
