@@ -7,9 +7,11 @@ use App\Models\Profile;
 use App\Models\Project;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -84,11 +86,11 @@ class PortfolioAdminController extends Controller
 
         foreach (['avatar', 'photo'] as $imageField) {
             if ($request->hasFile($imageField)) {
-                $storedPath = $request->file($imageField)->store('profile-photos', 'public');
-                if ($storedPath === false) {
-                    throw new \RuntimeException('Gagal menyimpan foto profil ke public/storage.');
-                }
-
+                $storedPath = $this->storeNamedImage(
+                    $request->file($imageField),
+                    'profile-photos',
+                    'profile-'.$imageField.'-'.$data['name'],
+                );
                 $oldPaths[] = $profile->{$imageField};
                 $data[$imageField] = 'storage/'.$storedPath;
             }
@@ -280,11 +282,11 @@ class PortfolioAdminController extends Controller
         ];
 
         if ($request->hasFile('image')) {
-            $storedPath = $request->file('image')->store('project-photos', 'public');
-            if ($storedPath === false) {
-                throw new \RuntimeException('Gagal menyimpan foto proyek ke public/storage.');
-            }
-
+            $storedPath = $this->storeNamedImage(
+                $request->file('image'),
+                'project-photos',
+                'project-'.$data['title'],
+            );
             $attributes['image'] = 'storage/'.$storedPath;
         }
 
@@ -455,5 +457,18 @@ class PortfolioAdminController extends Controller
                 Storage::disk('public')->delete($relativePath);
             }
         }
+    }
+
+    private function storeNamedImage(UploadedFile $image, string $directory, string $label): string
+    {
+        $slug = rtrim(substr(Str::slug($label), 0, 120), '-');
+        $filename = $slug.'-'.Str::uuid().'.'.$image->extension();
+        $storedPath = $image->storeAs($directory, $filename, 'public');
+
+        if ($storedPath === false) {
+            throw new \RuntimeException("Gagal menyimpan foto {$label} ke public/storage.");
+        }
+
+        return $storedPath;
     }
 }

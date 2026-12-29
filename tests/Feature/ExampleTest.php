@@ -186,6 +186,62 @@ class ExampleTest extends TestCase
         }
     }
 
+    public function test_replacing_profile_and_project_images_deletes_old_files_and_uses_recognizable_names(): void
+    {
+        Storage::fake('public');
+        $disk = Storage::disk('public');
+        $this->withSession(['portfolio_admin_authenticated' => true]);
+
+        $oldAvatarPath = 'profile-photos/profile-avatar-old.png';
+        $disk->put($oldAvatarPath, 'old avatar');
+        DB::table('profiles')->where('id', 1)->update([
+            'avatar' => 'storage/'.$oldAvatarPath,
+        ]);
+
+        $this->put('/admin/profile', [
+            'name' => 'Muhammad Ihsan Anwar',
+            'job' => 'Developer',
+            'email' => 'ihsan@example.com',
+            'phone' => '',
+            'location' => 'Medan',
+            'bio' => 'Bio profil.',
+            'about' => 'Tentang profil.',
+            'avatar' => UploadedFile::fake()->image('avatar.png'),
+        ])->assertRedirect();
+
+        $newAvatarPath = DB::table('profiles')->where('id', 1)->value('avatar');
+        $this->assertMatchesRegularExpression(
+            '/^storage\/profile-photos\/profile-avatar-muhammad-ihsan-anwar-[0-9a-f-]{36}\.png$/',
+            $newAvatarPath,
+        );
+        $disk->assertExists(Str::after($newAvatarPath, 'storage/'));
+        $disk->assertMissing($oldAvatarPath);
+
+        $projectId = DB::table('projects')->value('id');
+        $oldProjectImagePath = 'project-photos/project-old-image.png';
+        $disk->put($oldProjectImagePath, 'old project image');
+        DB::table('projects')->where('id', $projectId)->update([
+            'image' => 'storage/'.$oldProjectImagePath,
+        ]);
+
+        $this->post('/admin/projects', [
+            'project_id' => $projectId,
+            'title' => 'Portfolio Project',
+            'description' => 'Deskripsi proyek.',
+            'tech_stack' => 'Laravel',
+            'sort_order' => 10,
+            'image' => UploadedFile::fake()->image('project.png'),
+        ])->assertRedirect();
+
+        $newProjectImagePath = DB::table('projects')->where('id', $projectId)->value('image');
+        $this->assertMatchesRegularExpression(
+            '/^storage\/project-photos\/project-portfolio-project-[0-9a-f-]{36}\.png$/',
+            $newProjectImagePath,
+        );
+        $disk->assertExists(Str::after($newProjectImagePath, 'storage/'));
+        $disk->assertMissing($oldProjectImagePath);
+    }
+
     public function test_existing_portfolio_media_paths_are_moved_to_public_storage_urls(): void
     {
         DB::table('profiles')->where('id', 1)->update(['avatar' => 'images/CV/old-profile.png']);
