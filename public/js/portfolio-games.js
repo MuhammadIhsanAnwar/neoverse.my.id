@@ -339,7 +339,7 @@
 
         const flash = async (tile, token) => {
             tile.classList.add('active');
-            await wait(320);
+            await wait(450);
             tile.classList.remove('active');
             return token === turn;
         };

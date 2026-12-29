@@ -218,7 +218,7 @@
                 <div class="mini-game-controls"><button class="button button-primary" type="button" id="memoryStart">Mulai / ulangi</button><span><span id="memoryTimer">60 dtk</span> · <strong id="memoryScore">0/8</strong></span></div>
             </article>
             <article class="mini-game-card reveal">
-                <header class="mini-game-heading"><h3><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2" fill="#e85763" stroke="none"/><rect x="13" y="3" width="8" height="8" rx="2" fill="#3984ff" stroke="none"/><rect x="3" y="13" width="8" height="8" rx="2" fill="#32a875" stroke="none"/><rect x="13" y="13" width="8" height="8" rx="2" fill="#f1b83b" stroke="none"/></svg>Simon Says</h3><p>Ulangi urutan warna yang muncul.</p></header>
+                <header class="mini-game-heading"><h3><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2" fill="#e85763" stroke="none"/><rect x="13" y="3" width="8" height="8" rx="2" fill="#3984ff" stroke="none"/><rect x="3" y="13" width="8" height="8" rx="2" fill="#32a875" stroke="none"/><rect x="13" y="13" width="8" height="8" rx="2" fill="#f1b83b" stroke="none"/></svg>Urutan Warna</h3><p>Ingat urutan warna dan ulangi.</p></header>
                 <div class="simon-board" id="simonGame">
                     <button type="button" class="simon-tile simon-red" data-color="red" aria-label="Merah"></button>
                     <button type="button" class="simon-tile simon-blue" data-color="blue" aria-label="Biru"></button>

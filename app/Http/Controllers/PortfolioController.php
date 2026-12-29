@@ -14,7 +14,7 @@ class PortfolioController extends Controller
         $profile = Profile::with([
             'education',
             'skills',
-            'experiences',
+            'experiences' => fn ($query) => $query->where('organizations.is_visible', true),
             'achievements',
             'contact',
             'photos',

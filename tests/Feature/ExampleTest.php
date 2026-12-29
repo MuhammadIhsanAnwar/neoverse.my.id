@@ -56,7 +56,7 @@ class ExampleTest extends TestCase
             ->assertSee('Click Speed')
             ->assertSee('Tap the Ball')
             ->assertSee('Memory Match')
-            ->assertSee('Simon Says')
+            ->assertSee('Urutan Warna')
             ->assertSee('Reaction Time')
             ->assertSee('muhammadihsananwar3@gmail.com')
             ->assertSee('Medan, Sumatera Utara')
@@ -226,12 +226,15 @@ class ExampleTest extends TestCase
             ->assertSee('name="education[0][level]"', false)
             ->assertSee('name="skills[0][name]"', false)
             ->assertSee('name="experiences[0][organization]"', false)
+            ->assertSee('name="experiences[0][is_visible]"', false)
             ->assertSee('name="experiences[0][roles][0][title]"', false)
             ->assertSee('name="experiences[0][roles][0][period]"', false)
             ->assertDontSee('name="experiences[0][roles][0][description]"', false)
             ->assertSee('name="achievements[0][title]"', false)
             ->assertSee('data-add-entry="education"', false)
             ->assertSee('+ Tambah organisasi')
+            ->assertSee('Pengalaman Organisasi')
+            ->assertSee('Tampilkan di beranda')
             ->assertSee('+ Tambah peran / kegiatan')
             ->assertSee('role="tablist"', false)
             ->assertSee('data-content-tab="experiences"', false)
@@ -334,6 +337,41 @@ class ExampleTest extends TestCase
 
         $this->assertDatabaseCount('experiences', 5);
         $this->assertDatabaseCount('organizations', 5);
+    }
+
+    public function test_admin_can_toggle_organization_visibility_on_homepage(): void
+    {
+        $this->withSession(['portfolio_admin_authenticated' => true])
+            ->put('/admin/content', [
+                'active_tab' => 'experiences',
+                'experiences' => [
+                    [
+                        'organization' => 'Organisasi tersembunyi',
+                        'is_visible' => '0',
+                        'roles' => [['title' => 'Peran tersembunyi', 'period' => '2026']],
+                    ],
+                    [
+                        'organization' => 'Organisasi tampil',
+                        'is_visible' => '1',
+                        'roles' => [['title' => 'Peran tampil', 'period' => '2026']],
+                    ],
+                ],
+            ])->assertRedirect();
+
+        $this->assertDatabaseHas('organizations', [
+            'name' => 'Organisasi tersembunyi',
+            'is_visible' => false,
+        ]);
+        $this->assertDatabaseHas('organizations', [
+            'name' => 'Organisasi tampil',
+            'is_visible' => true,
+        ]);
+
+        $this->get('/')->assertOk()
+            ->assertSee('Organisasi tampil')
+            ->assertSee('Peran tampil')
+            ->assertDontSee('Organisasi tersembunyi')
+            ->assertDontSee('Peran tersembunyi');
     }
 
     public function test_admin_can_update_homepage_profile_content_and_project_uploads(): void

@@ -88,6 +88,7 @@
                         'skills' => old('skills', $profile->skills->sortByDesc('sort_order')->map(fn ($item) => ['name' => $item->name])->values()->all()),
                         'experiences' => old('experiences', $profile->experiences->groupBy('organization')->reverse()->map(fn ($items) => [
                             'organization' => $items->first()->organization,
+                            'is_visible' => $items->first()->organizationRecord?->is_visible ?? true,
                             'roles' => $items->sortByDesc('sort_order')->map(fn ($item) => ['title' => $item->title, 'period' => $item->period])->values()->all(),
                         ])->values()->all()),
                         'achievements' => old('achievements', $profile->achievements->sortByDesc('sort_order')->map(fn ($item) => ['title' => $item->title, 'issuer' => $item->issuer, 'period' => $item->period])->values()->all()),
@@ -100,6 +101,7 @@
                                 $roles = is_array($roles) ? array_values(array_filter($roles, 'is_array')) : [];
                                 $entries[$index] = [
                                     'organization' => is_string($entry['organization'] ?? null) ? $entry['organization'] : '',
+                                    'is_visible' => $entry['is_visible'] ?? true,
                                     'roles' => $roles === [] ? [[]] : $roles,
                                 ];
                             }
@@ -118,7 +120,7 @@
                 <section class="admin-section">
                     <div class="admin-section-heading"><div><p class="eyebrow">Konten</p><h1>Pendidikan & konten</h1><p>Isi tiap kolom secara terpisah. Tambahkan atau hapus item sesuai kebutuhan.</p></div></div>
                     <nav class="admin-content-tabs" role="tablist" aria-label="Kategori pendidikan dan konten">
-                        @foreach(['education' => 'Pendidikan', 'skills' => 'Keahlian', 'experiences' => 'Pengalaman', 'achievements' => 'Prestasi'] as $tab => $label)
+                        @foreach(['education' => 'Pendidikan', 'skills' => 'Keahlian', 'experiences' => 'Pengalaman Organisasi', 'achievements' => 'Prestasi'] as $tab => $label)
                             <button class="admin-content-tab @if($activeContentTab === $tab) is-active @endif" type="button" role="tab" id="content-tab-{{ $tab }}" aria-controls="content-panel-{{ $tab }}" aria-selected="{{ $activeContentTab === $tab ? 'true' : 'false' }}" tabindex="{{ $activeContentTab === $tab ? '0' : '-1' }}" data-content-tab="{{ $tab }}">{{ $label }}</button>
                         @endforeach
                     </nav>
@@ -174,7 +176,7 @@
                             <div class="admin-form-footer admin-content-save"><button class="button button-primary" type="submit">Simpan keahlian</button></div>
                         </section>
                         <section class="admin-content-group" id="content-panel-experiences" role="tabpanel" aria-labelledby="content-tab-experiences" tabindex="0" data-content-panel="experiences" @if($activeContentTab !== 'experiences') hidden @endif>
-                            <header class="admin-content-heading"><div><h2 id="experiences-heading">Pengalaman organisasi</h2><p>Tambahkan organisasi dan peran atau kegiatan, lalu geser ikon titik untuk mengatur urutannya.</p></div><button class="button button-quiet" type="button" data-add-entry="experiences">+ Tambah organisasi</button></header>
+                            <header class="admin-content-heading"><div><h2 id="experiences-heading">Pengalaman Organisasi</h2><p>Tambahkan organisasi dan peran atau kegiatan, lalu pilih apakah organisasi ditampilkan di beranda.</p></div><button class="button button-quiet" type="button" data-add-entry="experiences">+ Tambah organisasi</button></header>
                             <div class="admin-entry-list" data-entry-list="experiences">
                                 @foreach($contentEntries['experiences'] as $index => $organization)
                                     <fieldset class="admin-entry-card admin-organization-card admin-sortable-entry" data-sortable-entry>
@@ -182,6 +184,7 @@
                                         <div class="admin-entry-fields admin-form-grid admin-entry-fields-single">
                                             <label>Nama organisasi<input name="experiences[{{ $index }}][organization]" value="{{ data_get($organization, 'organization') }}" maxlength="255" placeholder="Nama organisasi"></label>
                                         </div>
+                                        <label class="checkbox-field admin-organization-visibility"><input type="hidden" name="experiences[{{ $index }}][is_visible]" value="0"><input type="checkbox" name="experiences[{{ $index }}][is_visible]" value="1" @checked(data_get($organization, 'is_visible', true))> Tampilkan di beranda</label>
                                         <div class="admin-roles">
                                             <div class="admin-roles-heading"><strong>Peran / Kegiatan</strong><button class="button button-quiet" type="button" data-add-role>+ Tambah peran / kegiatan</button></div>
                                             <div class="admin-role-list" data-role-list>
@@ -214,6 +217,7 @@
                                     <div class="admin-entry-fields admin-form-grid admin-entry-fields-single">
                                         <label>Nama organisasi<input name="experiences[__INDEX__][organization]" maxlength="255" placeholder="Nama organisasi"></label>
                                     </div>
+                                    <label class="checkbox-field admin-organization-visibility"><input type="hidden" name="experiences[__INDEX__][is_visible]" value="0"><input type="checkbox" name="experiences[__INDEX__][is_visible]" value="1" checked> Tampilkan di beranda</label>
                                     <div class="admin-roles">
                                         <div class="admin-roles-heading"><strong>Peran / Kegiatan</strong><button class="button button-quiet" type="button" data-add-role>+ Tambah peran / kegiatan</button></div>
                                         <div class="admin-role-list" data-role-list>

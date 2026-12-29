@@ -132,6 +132,7 @@ class PortfolioAdminController extends Controller
                     'experiences' => ['nullable', 'array', 'max:100'],
                     'experiences.*' => ['array'],
                     'experiences.*.organization' => ['nullable', 'string', 'max:255'],
+                    'experiences.*.is_visible' => ['nullable', 'boolean'],
                     'experiences.*.roles' => ['nullable', 'array', 'max:100'],
                     'experiences.*.roles.*' => ['array'],
                     'experiences.*.roles.*.title' => ['nullable', 'string', 'max:255'],
@@ -195,6 +196,7 @@ class PortfolioAdminController extends Controller
                         $organization = $profile->organizations()->create([
                             'name' => $row['organization'],
                             'sort_order' => count($rows) - $organizationIndex - 1,
+                            'is_visible' => $row['is_visible'],
                         ]);
                         foreach ($row['roles'] as $roleIndex => $role) {
                             $organization->roles()->create([
@@ -350,7 +352,7 @@ class PortfolioAdminController extends Controller
 
     /**
      * @param  array<int|string, array<string, mixed>>  $organizations
-     * @return list<array{organization: string, roles: list<array{title: string, period: string}>}>
+     * @return list<array{organization: string, is_visible: bool, roles: list<array{title: string, period: string}>}>
      */
     private function normalizeExperienceOrganizations(array $organizations): array
     {
@@ -390,6 +392,7 @@ class PortfolioAdminController extends Controller
 
             $rows[] = [
                 'organization' => $name,
+                'is_visible' => filter_var($organization['is_visible'] ?? true, FILTER_VALIDATE_BOOLEAN),
                 'roles' => $normalizedRoles,
             ];
         }

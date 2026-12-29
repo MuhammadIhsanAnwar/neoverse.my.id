@@ -8,7 +8,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Organization extends Model
 {
-    protected $fillable = ['profile_id', 'name', 'sort_order'];
+    protected $fillable = ['profile_id', 'name', 'sort_order', 'is_visible'];
+
+    protected $casts = ['is_visible' => 'boolean'];
 
     public function profile(): BelongsTo
     {
