@@ -1,9 +1,10 @@
 (() => {
     const loader = document.getElementById('homeLoader');
-    const value = document.getElementById('connectionValue');
+    const speedValue = document.getElementById('connectionSpeed');
+    const latencyValue = document.getElementById('connectionValue');
     const fill = document.getElementById('connectionFill');
 
-    if (!loader || !value || !fill) {
+    if (!loader || !speedValue || !latencyValue || !fill) {
         return;
     }
 
@@ -17,7 +18,10 @@
     let progressAnimationActive = false;
 
     const setMeter = (speed, latency) => {
-        value.textContent = Number.isFinite(latency) && latency >= 0
+        speedValue.textContent = Number.isFinite(speed) && speed > 0
+            ? `~${speed.toFixed(1)} Mbps`
+            : 'Tidak tersedia';
+        latencyValue.textContent = Number.isFinite(latency) && latency >= 0
             ? `~${Math.round(latency)} ms`
             : 'Tidak tersedia';
         networkSpeed = Number.isFinite(speed) && speed > 0 ? speed : null;
@@ -123,13 +127,6 @@
 
         if (connection && Number.isFinite(connection.downlink) && connection.downlink > 0) {
             setMeasuredMeter(connection.downlink, connectionLatency());
-            return;
-        }
-
-        if (connection && connection.effectiveType) {
-            const estimatedSpeeds = { 'slow-2g': 0.05, '2g': 0.15, '3g': 0.7, '4g': 5 };
-            const estimatedSpeed = estimatedSpeeds[connection.effectiveType.toLowerCase()] ?? null;
-            setMeasuredMeter(estimatedSpeed, connectionLatency());
             return;
         }
 

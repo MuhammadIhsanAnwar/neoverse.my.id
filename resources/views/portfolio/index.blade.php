@@ -23,7 +23,10 @@
         <p class="home-loader-kicker">Portofolio personal</p>
         <h1 class="home-loader-title">Menyiapkan pengalaman Anda</h1>
         <div class="connection-meter">
-            <div class="connection-meter-heading"><span>Latensi</span><strong id="connectionValue">Memeriksa...</strong></div>
+            <div class="connection-meter-stats">
+                <div class="connection-meter-heading"><span>Kecepatan koneksi</span><strong id="connectionSpeed">Memeriksa...</strong></div>
+                <div class="connection-meter-heading"><span>Latensi</span><strong id="connectionValue">Memeriksa...</strong></div>
+            </div>
             <div class="connection-meter-track"><span class="connection-meter-fill" id="connectionFill" role="progressbar" aria-label="Perkiraan progres pemuatan" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0%"></span></div>
         </div>
         <p class="home-loader-footnote">Tampilan akan terbuka setelah halaman siap.</p>

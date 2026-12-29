@@ -66,6 +66,8 @@ class ExampleTest extends TestCase
             ->assertSee('homeLoader', false)
             ->assertSee('home-loader-logo', false)
             ->assertSee('connection-meter', false)
+            ->assertSee('connectionSpeed', false)
+            ->assertSee('<span>Kecepatan koneksi</span>', false)
             ->assertSee('connectionValue', false)
             ->assertSee('<span>Latensi</span>', false)
             ->assertDontSee('connectionNote', false)

@@ -101,6 +101,47 @@
     };
 
     let activeDrag = null;
+    const reorderActiveEntry = (clientY) => {
+        const selector = activeDrag.entry.matches('[data-role-entry]')
+            ? '[data-role-entry]'
+            : '[data-sortable-entry]';
+        const nextEntry = [...activeDrag.list.children]
+            .filter((entry) => entry !== activeDrag.entry && entry.matches(selector))
+            .find((entry) => {
+                const bounds = entry.getBoundingClientRect();
+                return clientY < bounds.top + bounds.height / 2;
+            });
+
+        if (nextEntry) {
+            activeDrag.list.insertBefore(activeDrag.entry, nextEntry);
+        } else {
+            activeDrag.list.append(activeDrag.entry);
+        }
+    };
+
+    const autoScrollWhileDragging = () => {
+        if (!activeDrag) {
+            return;
+        }
+
+        const edgeSize = Math.min(96, window.innerHeight * 0.18);
+        const distanceFromEdge = activeDrag.clientY < edgeSize
+            ? edgeSize - activeDrag.clientY
+            : activeDrag.clientY > window.innerHeight - edgeSize
+                ? activeDrag.clientY - (window.innerHeight - edgeSize)
+                : 0;
+        if (distanceFromEdge > 0) {
+            const direction = activeDrag.clientY < edgeSize ? -1 : 1;
+            const scrollAmount = Math.ceil(distanceFromEdge / edgeSize * 14);
+            const previousScrollY = window.scrollY;
+            window.scrollBy({ top: direction * scrollAmount, behavior: 'instant' });
+            if (window.scrollY !== previousScrollY) {
+                reorderActiveEntry(activeDrag.clientY);
+            }
+        }
+
+        window.requestAnimationFrame(autoScrollWhileDragging);
+    };
 
     document.addEventListener('pointerdown', (event) => {
         if (!(event.target instanceof Element) || event.button !== 0) {
@@ -115,9 +156,10 @@
         }
 
         event.preventDefault();
-        activeDrag = { entry, list, pointerId: event.pointerId };
+        activeDrag = { entry, list, pointerId: event.pointerId, clientY: event.clientY };
         entry.classList.add('is-dragging');
         handle.setPointerCapture(event.pointerId);
+        window.requestAnimationFrame(autoScrollWhileDragging);
     });
 
     document.addEventListener('pointermove', (event) => {
@@ -126,21 +168,8 @@
         }
 
         event.preventDefault();
-        const selector = activeDrag.entry.matches('[data-role-entry]')
-            ? '[data-role-entry]'
-            : '[data-sortable-entry]';
-        const nextEntry = [...activeDrag.list.children]
-            .filter((entry) => entry !== activeDrag.entry && entry.matches(selector))
-            .find((entry) => {
-                const bounds = entry.getBoundingClientRect();
-                return event.clientY < bounds.top + bounds.height / 2;
-            });
-
-        if (nextEntry) {
-            activeDrag.list.insertBefore(activeDrag.entry, nextEntry);
-        } else {
-            activeDrag.list.append(activeDrag.entry);
-        }
+        activeDrag.clientY = event.clientY;
+        reorderActiveEntry(event.clientY);
     });
 
     const finishDrag = (event) => {
