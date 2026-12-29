@@ -4,7 +4,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="theme-color" content="#061b4c">
     <title>Artisan Console - Neoverse</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/portfolio.css') }}">
 </head>
 <body class="artisan-page">
@@ -12,6 +16,7 @@
     @if(!$authenticated)
         <form class="artisan-login" method="POST" action="{{ route('artisan.login') }}">
             @csrf
+            <a class="artisan-brand" href="{{ route('home') }}"><img class="artisan-brand-logo" src="{{ asset('storage/logo/Neoverse%20No%20Bg.png') }}" alt="Neoverse"></a>
             <span class="artisan-icon">&gt;_</span>
             <h1>Artisan Console</h1>
             <p>Masukkan PIN untuk mengakses perintah Laravel.</p>
@@ -23,7 +28,7 @@
     @else
         <section class="artisan-console">
             <header>
-                <div><span class="artisan-icon small">&gt;_</span><h1>Artisan Console</h1></div>
+                <div class="artisan-console-brand"><a class="artisan-brand" href="{{ route('home') }}"><img class="artisan-brand-logo" src="{{ asset('storage/logo/Neoverse%20No%20Bg.png') }}" alt="Neoverse"></a><h1>Artisan Console</h1></div>
                 <form method="POST" action="{{ route('artisan.logout') }}">@csrf<button class="logout" type="submit">Keluar</button></form>
             </header>
             <label for="command">Perintah Artisan</label>

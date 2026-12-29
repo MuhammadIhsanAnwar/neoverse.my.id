@@ -1,6 +1,6 @@
 # Neoverse
 
-Portofolio pribadi berbasis Laravel. Konten beranda, CV, dan daftar proyek dibaca dari database.
+Portofolio pribadi berbasis Laravel. Konten beranda, CV, daftar proyek, dan informasi kontak dibaca dari database. Beranda juga menyediakan enam mini games interaktif.
 
 ## Halaman
 

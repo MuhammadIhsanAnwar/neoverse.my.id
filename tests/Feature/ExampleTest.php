@@ -29,11 +29,47 @@ class ExampleTest extends TestCase
         $response->assertStatus(200);
     }
 
+    public function test_homepage_displays_six_games_and_database_contact_details(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Flappy Bird')
+            ->assertSee('Click Speed')
+            ->assertSee('Tap the Ball')
+            ->assertSee('Memory Match')
+            ->assertSee('Simon Says')
+            ->assertSee('Reaction Time')
+            ->assertSee('muhammadihsananwar3@gmail.com')
+            ->assertSee('Medan, Sumatera Utara')
+            ->assertSee('https://wa.me/6285279788815')
+            ->assertSee('https://github.com/MuhammadIhsanAnwar')
+            ->assertSee('js/portfolio-games.js');
+    }
+
     public function test_cv_and_public_apis_are_available(): void
     {
-        $this->get('/cv')->assertStatus(200);
+        $this->get('/cv')
+            ->assertOk()
+            ->assertSee('Beranda')
+            ->assertSee('Tentang')
+            ->assertSee('Pengalaman')
+            ->assertSee('Proyek')
+            ->assertSee('CV')
+            ->assertSee('Admin')
+            ->assertSee(route('home').'#about');
         $this->getJson('/api/profile')->assertOk()->assertJsonStructure(['name', 'email']);
         $this->getJson('/api/projects')->assertOk()->assertJsonStructure(['success', 'data']);
+    }
+
+    public function test_brand_logo_is_used_across_public_admin_and_artisan_pages(): void
+    {
+        foreach (['/', '/cv', '/admin', '/artisan'] as $path) {
+            $this->get($path)
+                ->assertOk()
+                ->assertSee('storage/logo/Neoverse%20No%20Bg.png');
+        }
+
+        $this->assertFileExists(public_path('storage/logo/Neoverse No Bg.png'));
     }
 
     public function test_legacy_dump_is_imported_into_normalized_tables(): void

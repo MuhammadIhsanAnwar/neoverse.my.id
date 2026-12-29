@@ -3,13 +3,25 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#075ee8">
     <title>CV - {{ $profile->name ?? 'Neoverse' }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/portfolio.css') }}">
 </head>
 <body class="cv-page">
 <nav class="nav">
-    <a class="brand" href="{{ route('home') }}">MIA</a>
-    <div class="nav-links"><a href="{{ route('home') }}">Home</a><a class="active" href="{{ route('cv') }}">CV</a></div>
+    <a class="brand" href="{{ route('home') }}"><img class="brand-logo" src="{{ asset('storage/logo/Neoverse%20No%20Bg.png') }}" alt="Neoverse"></a>
+    <button class="nav-toggle" type="button" aria-label="Buka navigasi" aria-expanded="false">☰</button>
+    <div class="nav-links">
+        <a href="{{ route('home') }}#home">Beranda</a>
+        <a href="{{ route('home') }}#about">Tentang</a>
+        <a href="{{ route('home') }}#experience">Pengalaman</a>
+        <a href="{{ route('home') }}#projects">Proyek</a>
+        <a class="active" href="{{ route('cv') }}">CV</a>
+        <a class="nav-admin" href="{{ route('admin.index') }}">Admin</a>
+    </div>
 </nav>
 <main class="cv-shell">
     <aside class="cv-sidebar">
@@ -41,5 +53,18 @@
         @endforeach
     </section>
 </main>
+<script>
+const navToggle = document.querySelector('.nav-toggle');
+const navLinks = document.querySelector('.nav-links');
+navToggle?.addEventListener('click', () => {
+    const expanded = navToggle.getAttribute('aria-expanded') === 'true';
+    navToggle.setAttribute('aria-expanded', String(!expanded));
+    navLinks.classList.toggle('nav-open', !expanded);
+});
+navLinks?.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
+    navLinks.classList.remove('nav-open');
+    navToggle?.setAttribute('aria-expanded', 'false');
+}));
+</script>
 </body>
 </html>

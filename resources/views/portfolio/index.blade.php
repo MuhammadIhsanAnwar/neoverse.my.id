@@ -3,20 +3,26 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#07192c">
+    <meta name="theme-color" content="#061b4c">
     <title>{{ $profile->name ?? 'Neoverse' }} — Portofolio</title>
     <meta name="description" content="{{ $profile->bio ?? 'Portofolio dan profil profesional.' }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/portfolio.css') }}">
+    <script src="{{ asset('js/portfolio-games.js') }}" defer></script>
 </head>
 <body class="home-page">
 <nav class="nav site-nav">
-    <a class="brand" href="{{ route('home') }}">NEOVERSE<span>.</span></a>
+    <a class="brand" href="{{ route('home') }}"><img class="brand-logo" src="{{ asset('storage/logo/Neoverse%20No%20Bg.png') }}" alt="Neoverse"></a>
     <button class="nav-toggle" type="button" aria-label="Buka navigasi" aria-expanded="false">☰</button>
     <div class="nav-links">
         <a class="active" href="#home">Beranda</a>
         <a href="#about">Tentang</a>
         <a href="#experience">Pengalaman</a>
         <a href="#projects">Proyek</a>
+        <a href="#games">Mini Games</a>
+        <a href="#contact">Kontak</a>
         <a href="{{ route('cv') }}">CV</a>
         <a class="nav-admin" href="{{ route('admin.index') }}">Admin</a>
     </div>
@@ -154,23 +160,139 @@
         </div>
     </section>
 
-    <section class="contact-section reveal" id="contact">
-        <div>
-            <p class="eyebrow">04 — Mari terhubung</p>
-            <h2>Punya ide menarik?<br><span>Mari kita bicarakan.</span></h2>
+    <section class="section games-section" id="games">
+        <div class="section-heading reveal">
+            <p class="eyebrow">04 — Istirahat sejenak</p>
+            <h2>Mini games<br><span>siap dimainkan.</span></h2>
+            <p class="games-intro">Coba tantangan singkat berikut. Semoga menyenangkan!</p>
         </div>
-        <div class="contact-actions">
-            @if($profile->contact?->email)
-                <a class="button button-primary" href="mailto:{{ $profile->contact->email }}">Hubungi saya <span>↗</span></a>
-            @endif
-            @if($profile->contact?->github)
-                <a class="button button-outline" href="{{ $profile->contact->github }}" target="_blank" rel="noopener noreferrer">GitHub <span>↗</span></a>
-            @endif
+        <div class="games-grid">
+            <article class="mini-game-card reveal">
+                <header class="mini-game-heading"><h3>🚀 Flappy Bird</h3><p>Terbang melewati rintangan.</p></header>
+                <div class="mini-game-board flappy-board" id="flappyGame" role="button" tabindex="0" aria-label="Area permainan Flappy Bird, klik atau tekan spasi untuk terbang">
+                    <span class="flappy-bird" id="flappyBird" aria-hidden="true">🚀</span>
+                    <span class="game-hint" id="flappyMessage">Tekan Mainkan, lalu klik area ini untuk terbang.</span>
+                </div>
+                <div class="mini-game-controls"><button class="button button-primary" type="button" id="flappyStart">Mainkan</button><span>Skor <strong id="flappyScore">0</strong></span></div>
+            </article>
+            <article class="mini-game-card reveal">
+                <header class="mini-game-heading"><h3>⚡ Click Speed</h3><p>Klik sebanyak mungkin dalam 10 detik.</p></header>
+                <div class="mini-game-board click-board" id="clickGame" role="button" tabindex="0" aria-label="Klik untuk menambah skor">
+                    <strong class="click-counter" id="clickCounter">0</strong><span>klik</span>
+                    <span class="game-timer" id="clickTimer">10 dtk</span>
+                    <span class="game-hint" id="clickMessage">Tekan Mainkan untuk mulai.</span>
+                </div>
+                <div class="mini-game-controls"><button class="button button-primary" type="button" id="clickStart">Mainkan</button><span>Rekor <strong id="clickScore">0</strong></span></div>
+            </article>
+            <article class="mini-game-card reveal">
+                <header class="mini-game-heading"><h3>🎯 Tap the Ball</h3><p>Kejar bola yang terus berpindah.</p></header>
+                <div class="mini-game-board ball-board" id="ballGame">
+                    <button class="moving-ball" id="ballTarget" type="button" aria-label="Ketuk bola">●</button>
+                    <span class="game-timer" id="ballTimer">20 dtk</span>
+                    <span class="game-hint" id="ballMessage">Tekan Mainkan untuk mulai.</span>
+                </div>
+                <div class="mini-game-controls"><button class="button button-primary" type="button" id="ballStart">Mainkan</button><span>Skor <strong id="ballScore">0</strong></span></div>
+            </article>
+            <article class="mini-game-card reveal">
+                <header class="mini-game-heading"><h3>🧠 Memory Match</h3><p>Temukan semua pasangan sebelum waktu habis.</p></header>
+                <div class="memory-board" id="memoryGame" aria-label="Kartu permainan memori"></div>
+                <div class="mini-game-controls"><button class="button button-primary" type="button" id="memoryStart">Mulai / ulangi</button><span><span id="memoryTimer">60 dtk</span> · <strong id="memoryScore">0/8</strong></span></div>
+            </article>
+            <article class="mini-game-card reveal">
+                <header class="mini-game-heading"><h3>🎨 Simon Says</h3><p>Ulangi urutan warna yang muncul.</p></header>
+                <div class="simon-board" id="simonGame">
+                    <button type="button" class="simon-tile simon-red" data-color="red" aria-label="Merah"></button>
+                    <button type="button" class="simon-tile simon-blue" data-color="blue" aria-label="Biru"></button>
+                    <button type="button" class="simon-tile simon-green" data-color="green" aria-label="Hijau"></button>
+                    <button type="button" class="simon-tile simon-yellow" data-color="yellow" aria-label="Kuning"></button>
+                    <span class="game-hint" id="simonMessage">Mulai untuk melihat urutan.</span>
+                </div>
+                <div class="mini-game-controls"><button class="button button-primary" type="button" id="simonStart">Mainkan</button><span>Level <strong id="simonScore">0</strong></span></div>
+            </article>
+            <article class="mini-game-card reveal">
+                <header class="mini-game-heading"><h3>⏱ Reaction Time</h3><p>Klik secepat mungkin saat area berubah biru.</p></header>
+                <button class="mini-game-board reaction-board" id="reactionGame" type="button" aria-label="Area tes reaksi">
+                    <span id="reactionMessage">Tekan Mulai dan tunggu warna berubah.</span>
+                </button>
+                <div class="mini-game-controls"><button class="button button-primary" type="button" id="reactionStart">Mulai</button><span>Terbaik <strong id="reactionScore">—</strong></span></div>
+            </article>
+        </div>
+    </section>
+
+    @php
+        $contact = $profile->contact;
+        $contactEmail = $contact?->email ?: $profile->email;
+        $contactPhone = $contact?->phone ?: $profile->phone;
+        $contactAddress = collect([$contact?->address, $contact?->city])->filter()->implode(', ') ?: $profile->location;
+        $website = trim((string) ($contact?->website ?? ''));
+        $websiteUrl = $website === '' ? null : (preg_match('/^https?:\/\//i', $website) ? $website : 'https://'.$website);
+        $whatsapp = trim((string) ($contact?->whatsapp ?? ''));
+        $whatsappUrl = $whatsapp === '' ? null : (preg_match('/^https?:\/\//i', $whatsapp) ? $whatsapp : 'https://wa.me/'.preg_replace('/\D+/', '', $whatsapp));
+        $mapUrl = $contactAddress ? 'https://www.google.com/maps/search/?api=1&query='.rawurlencode($contactAddress) : null;
+        $contactPhoto = $profile->photos->last()?->path ?? $profile->photo ?? $profile->avatar;
+        $socialLinks = [
+            ['name' => 'LinkedIn', 'value' => $contact?->linkedin, 'prefix' => 'https://www.linkedin.com/in/'],
+            ['name' => 'GitHub', 'value' => $contact?->github, 'prefix' => 'https://github.com/'],
+            ['name' => 'X', 'value' => $contact?->twitter, 'prefix' => 'https://x.com/'],
+            ['name' => 'Instagram', 'value' => $contact?->instagram, 'prefix' => 'https://instagram.com/'],
+            ['name' => 'Facebook', 'value' => $contact?->facebook, 'prefix' => 'https://facebook.com/'],
+            ['name' => 'TikTok', 'value' => $contact?->tiktok, 'prefix' => 'https://www.tiktok.com/@'],
+            ['name' => 'YouTube', 'value' => $contact?->youtube, 'prefix' => 'https://youtube.com/'],
+        ];
+    @endphp
+    <section class="section contact-section" id="contact">
+        <div class="section-heading reveal">
+            <p class="eyebrow">05 — Mari terhubung</p>
+            <h2>Punya ide menarik?<br><span>Mari kita bicarakan.</span></h2>
+            <p class="contact-intro">Terbuka untuk berdiskusi, berkolaborasi, atau sekadar menyapa.</p>
+        </div>
+        <div class="contact-layout">
+            <div class="contact-card reveal">
+                @if($contactEmail)
+                    <a class="contact-detail" href="mailto:{{ $contactEmail }}"><span class="contact-icon">@</span><span><small>Email</small><strong>{{ $contactEmail }}</strong></span></a>
+                @endif
+                @if($contactPhone)
+                    <a class="contact-detail" href="tel:{{ preg_replace('/[^0-9+]/', '', $contactPhone) }}"><span class="contact-icon">☎</span><span><small>Telepon</small><strong>{{ $contactPhone }}</strong></span></a>
+                @endif
+                @if($whatsappUrl)
+                    <a class="contact-detail" href="{{ $whatsappUrl }}" target="_blank" rel="noopener noreferrer"><span class="contact-icon">↗</span><span><small>WhatsApp</small><strong>{{ $whatsapp }}</strong></span></a>
+                @endif
+                @if($contactAddress)
+                    <a class="contact-detail" href="{{ $mapUrl }}" target="_blank" rel="noopener noreferrer"><span class="contact-icon">⌖</span><span><small>Lokasi</small><strong>{{ $contactAddress }}</strong></span></a>
+                @endif
+                @if($websiteUrl)
+                    <a class="contact-detail" href="{{ $websiteUrl }}" target="_blank" rel="noopener noreferrer"><span class="contact-icon">◎</span><span><small>Website</small><strong>{{ $website }}</strong></span></a>
+                @endif
+                <div class="contact-socials">
+                    <h3>Temukan saya di</h3>
+                    <div class="social-links">
+                        @foreach($socialLinks as $social)
+                            @if($social['value'])
+                                @php
+                                    $socialValue = trim($social['value']);
+                                    $socialUrl = preg_match('/^https?:\/\//i', $socialValue)
+                                        ? $socialValue
+                                        : $social['prefix'].ltrim($socialValue, '@');
+                                @endphp
+                                <a class="social-link" href="{{ $socialUrl }}" target="_blank" rel="noopener noreferrer" aria-label="{{ $social['name'] }}" title="{{ $social['name'] }}">{{ $social['name'] }}</a>
+                            @endif
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+            <aside class="contact-portrait reveal">
+                @if($contactPhoto)
+                    <img src="{{ asset($contactPhoto) }}" alt="Foto {{ $profile->name }}" loading="lazy">
+                @else
+                    <span>NEOVERSE</span>
+                @endif
+                <div class="contact-portrait-caption"><strong>{{ $profile->name }}</strong><span>{{ $profile->job }}</span></div>
+            </aside>
         </div>
     </section>
 </main>
 <footer class="site-footer">
-    <a class="brand" href="{{ route('home') }}">NEOVERSE<span>.</span></a>
+    <a class="brand" href="{{ route('home') }}"><img class="brand-logo" src="{{ asset('storage/logo/Neoverse%20No%20Bg.png') }}" alt="Neoverse"></a>
     <p>&copy; {{ date('Y') }} {{ $profile->name }}. Dibuat dengan rasa ingin tahu.</p>
     <a href="#home">Kembali ke atas ↑</a>
 </footer>

@@ -4,7 +4,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="theme-color" content="#075ee8">
     <title>Panel Admin — Neoverse</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/portfolio.css') }}">
 </head>
 <body class="admin-page">
@@ -12,7 +16,7 @@
     <main class="admin-login-wrap">
         <form class="admin-login card" method="POST" action="{{ route('admin.login') }}">
             @csrf
-            <a class="brand" href="{{ route('home') }}">NEOVERSE<span>.</span></a>
+            <a class="brand" href="{{ route('home') }}"><img class="brand-logo" src="{{ asset('storage/logo/Neoverse%20No%20Bg.png') }}" alt="Neoverse"></a>
             <p class="eyebrow">Area terbatas</p>
             <h1>Masuk ke panel admin</h1>
             <p>Kelola profil, konten beranda, kontak, dan proyek dari satu tempat.</p>
@@ -25,7 +29,7 @@
     </main>
 @else
     <header class="admin-topbar">
-        <a class="brand" href="{{ route('admin.index') }}">NEOVERSE<span>.</span><small>ADMIN</small></a>
+        <a class="brand" href="{{ route('admin.index') }}"><img class="brand-logo" src="{{ asset('storage/logo/Neoverse%20No%20Bg.png') }}" alt="Neoverse"><small>ADMIN</small></a>
         <div class="admin-top-actions">
             <a class="button button-quiet" href="{{ route('home') }}" target="_blank" rel="noopener">Lihat website</a>
             <form method="POST" action="{{ route('admin.logout') }}">@csrf<button class="button button-quiet" type="submit">Keluar</button></form>
