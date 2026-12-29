@@ -207,12 +207,21 @@ class ExampleTest extends TestCase
             ->assertSee('name="education[0][level]"', false)
             ->assertSee('name="skills[0][name]"', false)
             ->assertSee('name="experiences[0][organization]"', false)
+            ->assertSee('name="experiences[0][roles][0][title]"', false)
+            ->assertSee('name="experiences[0][roles][0][period]"', false)
+            ->assertDontSee('name="experiences[0][roles][0][description]"', false)
             ->assertSee('name="achievements[0][title]"', false)
             ->assertSee('data-add-entry="education"', false)
+            ->assertSee('+ Tambah organisasi')
+            ->assertSee('+ Tambah peran / kegiatan')
             ->assertSee('role="tablist"', false)
             ->assertSee('data-content-tab="experiences"', false)
             ->assertSee('data-content-panel="skills"', false)
             ->assertSee('data-content-panel="achievements"', false)
+            ->assertSee('Simpan pendidikan')
+            ->assertSee('Simpan keahlian')
+            ->assertSee('Simpan pengalaman')
+            ->assertSee('Simpan prestasi')
             ->assertSee('js/admin-content.js', false)
             ->assertDontSee('name="education_text"', false)
             ->assertDontSee('name="contact[email]"', false);
@@ -237,7 +246,7 @@ class ExampleTest extends TestCase
         $this->from('/admin/content')
             ->withSession(['portfolio_admin_authenticated' => true])
             ->put('/admin/content', [
-                'active_tab' => 'skills',
+                'active_tab' => 'education',
                 'education' => [
                     ['level' => 'S1', 'institution' => '', 'period' => '2025 - sekarang'],
                 ],
@@ -246,7 +255,47 @@ class ExampleTest extends TestCase
 
         $this->assertDatabaseCount('education', 2);
         $this->get('/admin/content')->assertOk()
+            ->assertSee('name="active_tab" value="education" data-active-content-tab', false);
+    }
+
+    public function test_content_editor_only_saves_the_selected_submenu(): void
+    {
+        $this->withSession(['portfolio_admin_authenticated' => true])
+            ->put('/admin/content', [
+                'active_tab' => 'skills',
+                'skills' => [
+                    ['name' => 'TypeScript'],
+                ],
+                'education' => [
+                    ['level' => 'Invalid', 'institution' => '', 'period' => ''],
+                ],
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('active_tab', 'skills')
+            ->assertSessionHas('status', 'Keahlian berhasil disimpan.');
+
+        $this->assertDatabaseCount('education', 2);
+        $this->assertDatabaseCount('skills', 1);
+        $this->assertDatabaseHas('skills', ['name' => 'TypeScript']);
+        $this->assertDatabaseCount('experiences', 5);
+        $this->assertDatabaseCount('achievements', 5);
+        $this->get('/admin/content')->assertOk()
             ->assertSee('name="active_tab" value="skills" data-active-content-tab', false);
+    }
+
+    public function test_experience_organization_requires_at_least_one_role(): void
+    {
+        $this->from('/admin/content')
+            ->withSession(['portfolio_admin_authenticated' => true])
+            ->put('/admin/content', [
+                'active_tab' => 'experiences',
+                'experiences' => [
+                    ['organization' => 'Organisasi baru', 'roles' => []],
+                ],
+            ])
+            ->assertSessionHasErrors('experiences.0.roles');
+
+        $this->assertDatabaseCount('experiences', 5);
     }
 
     public function test_admin_can_update_homepage_profile_content_and_project_uploads(): void
@@ -266,19 +315,39 @@ class ExampleTest extends TestCase
         ])->assertRedirect();
 
         $this->put('/admin/content', [
+            'active_tab' => 'education',
             'education' => [
                 ['level' => 'S1', 'institution' => 'Universitas Sumatera Utara', 'period' => '2025 - sekarang'],
             ],
+        ])->assertRedirect();
+        $this->put('/admin/content', [
+            'active_tab' => 'skills',
             'skills' => [
                 ['name' => 'Laravel'],
                 ['name' => 'PHP'],
                 ['name' => 'MySQL'],
             ],
+        ])->assertRedirect();
+        $this->put('/admin/content', [
+            'active_tab' => 'experiences',
             'experiences' => [
-                ['organization' => 'Neoverse', 'title' => 'Developer', 'period' => '2026 - sekarang', 'description' => 'Membangun aplikasi'],
-                ['organization' => 'Neoverse', 'title' => 'UI Designer', 'period' => '2025', 'description' => 'Merancang antarmuka'],
-                ['organization' => 'BEM USU', 'title' => 'Anggota', 'period' => '2024', 'description' => 'Mengelola kegiatan'],
+                [
+                    'organization' => 'Neoverse',
+                    'roles' => [
+                        ['title' => 'Developer', 'period' => '2026 - sekarang'],
+                        ['title' => 'UI Designer', 'period' => '2025'],
+                    ],
+                ],
+                [
+                    'organization' => 'BEM USU',
+                    'roles' => [
+                        ['title' => 'Anggota', 'period' => '2024'],
+                    ],
+                ],
             ],
+        ])->assertRedirect();
+        $this->put('/admin/content', [
+            'active_tab' => 'achievements',
             'achievements' => [
                 ['title' => 'Juara', 'issuer' => 'Kampus', 'period' => '2026'],
             ],
@@ -310,12 +379,14 @@ class ExampleTest extends TestCase
         $this->assertDatabaseHas('experiences', [
             'organization' => 'Neoverse',
             'title' => 'Developer',
-            'description' => 'Membangun aplikasi',
+            'period' => '2026 - sekarang',
+            'description' => null,
         ]);
         $this->assertDatabaseHas('experiences', ['organization' => 'Neoverse', 'title' => 'UI Designer']);
         $this->get('/admin/content')->assertOk()
             ->assertSee('value="Neoverse"', false)
             ->assertSee('value="Developer"', false)
+            ->assertSee('name="experiences[0][roles][1][title]"', false)
             ->assertSee('value="Laravel"', false);
         $this->assertDatabaseHas('achievements', ['title' => 'Juara']);
         $this->assertDatabaseHas('contacts', ['email' => 'ihsan@example.com']);

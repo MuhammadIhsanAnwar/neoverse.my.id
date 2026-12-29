@@ -62,6 +62,7 @@
                 try {
                     return new URL(entry.name).origin === location.origin
                         && entry.transferSize > 0
+                        && entry.responseStart > entry.requestStart
                         && entry.responseEnd > entry.requestStart;
                 } catch {
                     return false;
@@ -81,7 +82,36 @@
             return null;
         }
 
-        return bytes * 8 / (elapsedMs * 1000);
+        const responseTimes = resources
+            .map((entry) => entry.responseStart - entry.requestStart)
+            .filter((duration) => duration > 0)
+            .sort((left, right) => left - right);
+        const middle = Math.floor(responseTimes.length / 2);
+        const responseMs = responseTimes.length === 0
+            ? null
+            : responseTimes.length % 2 === 0
+                ? (responseTimes[middle - 1] + responseTimes[middle]) / 2
+                : responseTimes[middle];
+
+        return {
+            speed: bytes * 8 / (elapsedMs * 1000),
+            responseMs,
+        };
+    };
+
+    const networkTypeLabel = () => {
+        const labels = {
+            bluetooth: 'Bluetooth',
+            cellular: 'Data seluler',
+            ethernet: 'Ethernet',
+            wifi: 'Wi-Fi',
+            wimax: 'WiMAX',
+        };
+        const type = connection && typeof connection.type === 'string'
+            ? connection.type.toLowerCase()
+            : '';
+
+        return labels[type] || null;
     };
 
     const updateMeter = () => {
@@ -90,31 +120,43 @@
             return;
         }
 
-        if (connection && Number.isFinite(connection.downlink) && connection.downlink > 0) {
-            const speed = connection.downlink;
-            const type = connection.effectiveType ? ` · ${connection.effectiveType.toUpperCase()}` : '';
-            const latency = Number.isFinite(connection.rtt) && connection.rtt > 0
-                ? `Latensi ${Math.round(connection.rtt)} ms${type}.`
-                : `Kecepatan jaringan${type}.`;
-
-            setMeter(speed, `${speed.toFixed(1)} Mbps`, latency);
+        const networkType = networkTypeLabel();
+        const measuredTransfer = estimateFromResources();
+        if (measuredTransfer !== null) {
+            const details = [networkType
+                ? `Jenis jaringan: ${networkType}`
+                : 'Jenis jaringan tidak tersedia di browser'];
+            if (measuredTransfer.responseMs !== null) {
+                details.push(`Respons awal situs ~${Math.round(measuredTransfer.responseMs)} ms`);
+            }
+            details.push('diukur dari transfer aset halaman');
+            setMeter(measuredTransfer.speed, `~${measuredTransfer.speed.toFixed(1)} Mbps`, `${details.join(' · ')}.`);
             return;
         }
 
-        const measuredSpeed = estimateFromResources();
-        if (measuredSpeed !== null) {
-            setMeter(measuredSpeed, `${measuredSpeed.toFixed(1)} Mbps`, 'Perkiraan dari transfer aset situs ini.');
+        if (connection && Number.isFinite(connection.downlink) && connection.downlink > 0) {
+            const details = [
+                networkType ? `Jenis jaringan: ${networkType}` : 'Jenis jaringan tidak tersedia di browser',
+            ];
+            if (Number.isFinite(connection.rtt) && connection.rtt > 0) {
+                details.push(`RTT browser ~${Math.round(connection.rtt)} ms`);
+            }
+            details.push('kecepatan estimasi browser');
+            setMeter(connection.downlink, `~${connection.downlink.toFixed(1)} Mbps`, `${details.join(' · ')}.`);
             return;
         }
 
         if (connection && connection.effectiveType) {
             const estimatedSpeeds = { 'slow-2g': 0.05, '2g': 0.15, '3g': 0.7, '4g': 5 };
             const estimatedSpeed = estimatedSpeeds[connection.effectiveType.toLowerCase()] ?? null;
-            setMeter(estimatedSpeed, connection.effectiveType.toUpperCase(), 'Perkiraan jenis koneksi dari browser.');
+            const type = networkType ? `Jenis jaringan: ${networkType}. ` : 'Jenis jaringan tidak tersedia di browser. ';
+            setMeter(estimatedSpeed, 'Online', `${type}Progres memakai estimasi kualitas koneksi browser.`);
             return;
         }
 
-        setMeter(null, 'Online', 'Data kecepatan tidak tersedia; progres mengikuti waktu muat halaman.');
+        setMeter(null, 'Online', networkType
+            ? `Jenis jaringan: ${networkType}. Data kecepatan tidak tersedia di browser.`
+            : 'Jenis jaringan dan kecepatan tidak tersedia di browser.');
     };
 
     const hideLoader = () => {
@@ -160,6 +202,8 @@
     if (connection && typeof connection.addEventListener === 'function') {
         connection.addEventListener('change', updateMeter);
     }
+    window.addEventListener('online', updateMeter);
+    window.addEventListener('offline', updateMeter);
     window.addEventListener('load', finishLoading, { once: true });
     const fallbackDuration = networkSpeed === null
         ? (navigator.onLine ? 30000 : 12000)

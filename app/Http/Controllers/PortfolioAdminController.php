@@ -104,73 +104,114 @@ class PortfolioAdminController extends Controller
     {
         $this->authorizeAdmin($request);
 
-        $data = $request->validate([
-            'education' => ['nullable', 'array', 'max:100'],
-            'education.*' => ['array'],
-            'education.*.level' => ['nullable', 'string', 'max:255'],
-            'education.*.institution' => ['nullable', 'string', 'max:255'],
-            'education.*.period' => ['nullable', 'string', 'max:255'],
-            'skills' => ['nullable', 'array', 'max:100'],
-            'skills.*' => ['array'],
-            'skills.*.name' => ['nullable', 'string', 'max:255'],
-            'experiences' => ['nullable', 'array', 'max:100'],
-            'experiences.*' => ['array'],
-            'experiences.*.organization' => ['nullable', 'string', 'max:255'],
-            'experiences.*.title' => ['nullable', 'string', 'max:255'],
-            'experiences.*.period' => ['nullable', 'string', 'max:255'],
-            'experiences.*.description' => ['nullable', 'string', 'max:5000'],
-            'achievements' => ['nullable', 'array', 'max:100'],
-            'achievements.*' => ['array'],
-            'achievements.*.title' => ['nullable', 'string', 'max:255'],
-            'achievements.*.issuer' => ['nullable', 'string', 'max:255'],
-            'achievements.*.period' => ['nullable', 'string', 'max:255'],
-        ]);
+        $sections = [
+            'education' => [
+                'rules' => [
+                    'education' => ['nullable', 'array', 'max:100'],
+                    'education.*' => ['array'],
+                    'education.*.level' => ['nullable', 'string', 'max:255'],
+                    'education.*.institution' => ['nullable', 'string', 'max:255'],
+                    'education.*.period' => ['nullable', 'string', 'max:255'],
+                ],
+                'fields' => ['level', 'institution', 'period'],
+                'required' => ['level', 'institution'],
+                'status' => 'Pendidikan berhasil disimpan.',
+            ],
+            'skills' => [
+                'rules' => [
+                    'skills' => ['nullable', 'array', 'max:100'],
+                    'skills.*' => ['array'],
+                    'skills.*.name' => ['nullable', 'string', 'max:255'],
+                ],
+                'fields' => ['name'],
+                'required' => ['name'],
+                'status' => 'Keahlian berhasil disimpan.',
+            ],
+            'experiences' => [
+                'rules' => [
+                    'experiences' => ['nullable', 'array', 'max:100'],
+                    'experiences.*' => ['array'],
+                    'experiences.*.organization' => ['nullable', 'string', 'max:255'],
+                    'experiences.*.roles' => ['nullable', 'array', 'max:100'],
+                    'experiences.*.roles.*' => ['array'],
+                    'experiences.*.roles.*.title' => ['nullable', 'string', 'max:255'],
+                    'experiences.*.roles.*.period' => ['nullable', 'string', 'max:255'],
+                ],
+                'status' => 'Pengalaman berhasil disimpan.',
+            ],
+            'achievements' => [
+                'rules' => [
+                    'achievements' => ['nullable', 'array', 'max:100'],
+                    'achievements.*' => ['array'],
+                    'achievements.*.title' => ['nullable', 'string', 'max:255'],
+                    'achievements.*.issuer' => ['nullable', 'string', 'max:255'],
+                    'achievements.*.period' => ['nullable', 'string', 'max:255'],
+                ],
+                'fields' => ['title', 'issuer', 'period'],
+                'required' => ['title'],
+                'status' => 'Prestasi berhasil disimpan.',
+            ],
+        ];
+        $activeTab = $request->validate([
+            'active_tab' => ['required', 'string', 'in:'.implode(',', array_keys($sections))],
+        ])['active_tab'];
+        $section = $sections[$activeTab];
+        $data = $request->validate($section['rules']);
+        $rows = $activeTab === 'experiences'
+            ? $this->normalizeExperienceOrganizations($data['experiences'] ?? [])
+            : $this->normalizeContentRows(
+                $data[$activeTab] ?? [],
+                $section['fields'],
+                $section['required'],
+                $activeTab,
+            );
 
-        $education = $this->normalizeContentRows($data['education'] ?? [], ['level', 'institution', 'period'], ['level', 'institution'], 'education');
-        $skills = $this->normalizeContentRows($data['skills'] ?? [], ['name'], ['name'], 'skills');
-        $experiences = $this->normalizeContentRows($data['experiences'] ?? [], ['organization', 'title', 'period', 'description'], ['organization', 'title'], 'experiences');
-        $achievements = $this->normalizeContentRows($data['achievements'] ?? [], ['title', 'issuer', 'period'], ['title'], 'achievements');
         $profile = Profile::firstOrFail();
-        DB::transaction(function () use ($profile, $education, $skills, $experiences, $achievements): void {
-            $profile->education()->delete();
-            foreach ($education as $index => $row) {
-                $profile->education()->create([
-                    'level' => $row['level'],
-                    'institution' => $row['institution'],
-                    'period' => $row['period'] ?: null,
-                    'sort_order' => $index,
-                ]);
+        DB::transaction(function () use ($profile, $activeTab, $rows): void {
+            switch ($activeTab) {
+                case 'education':
+                    $profile->education()->delete();
+                    foreach ($rows as $index => $row) {
+                        $profile->education()->create([
+                            'level' => $row['level'],
+                            'institution' => $row['institution'],
+                            'period' => $row['period'] ?: null,
+                            'sort_order' => $index,
+                        ]);
+                    }
+                    break;
+                case 'skills':
+                    $profile->skills()->delete();
+                    foreach ($rows as $index => $row) {
+                        $profile->skills()->create(['name' => $row['name'], 'sort_order' => $index]);
+                    }
+                    break;
+                case 'experiences':
+                    $profile->experiences()->delete();
+                    foreach ($rows as $index => $row) {
+                        $profile->experiences()->create([
+                            'organization' => $row['organization'],
+                            'title' => $row['title'],
+                            'period' => $row['period'] ?: null,
+                            'sort_order' => $index,
+                        ]);
+                    }
+                    break;
+                case 'achievements':
+                    $profile->achievements()->delete();
+                    foreach ($rows as $index => $row) {
+                        $profile->achievements()->create([
+                            'title' => $row['title'],
+                            'issuer' => $row['issuer'] ?: null,
+                            'period' => $row['period'] ?: null,
+                            'sort_order' => $index,
+                        ]);
+                    }
+                    break;
             }
-
-            $profile->skills()->delete();
-            foreach ($skills as $index => $skill) {
-                $profile->skills()->create(['name' => $skill['name'], 'sort_order' => $index]);
-            }
-
-            $profile->experiences()->delete();
-            foreach ($experiences as $index => $row) {
-                $profile->experiences()->create([
-                    'organization' => $row['organization'],
-                    'title' => $row['title'],
-                    'period' => $row['period'] ?: null,
-                    'description' => $row['description'] ?: null,
-                    'sort_order' => $index,
-                ]);
-            }
-
-            $profile->achievements()->delete();
-            foreach ($achievements as $index => $row) {
-                $profile->achievements()->create([
-                    'title' => $row['title'],
-                    'issuer' => $row['issuer'] ?: null,
-                    'period' => $row['period'] ?: null,
-                    'sort_order' => $index,
-                ]);
-            }
-
         });
 
-        return back()->with('status', 'Pendidikan, keahlian, pengalaman, dan prestasi berhasil diperbarui.');
+        return back()->with('active_tab', $activeTab)->with('status', $section['status']);
     }
 
     public function updateContact(Request $request): RedirectResponse
@@ -297,6 +338,49 @@ class PortfolioAdminController extends Controller
             'editingProject' => $editingProject,
             'projectCount' => $page === 'dashboard' ? Project::count() : null,
         ]);
+    }
+
+    /**
+     * @param  array<int|string, array<string, mixed>>  $organizations
+     * @return list<array{organization: string, title: string, period: string}>
+     */
+    private function normalizeExperienceOrganizations(array $organizations): array
+    {
+        $rows = [];
+        foreach ($organizations as $index => $organization) {
+            $name = trim((string) ($organization['organization'] ?? ''));
+            $roles = \is_array($organization['roles'] ?? null) ? $organization['roles'] : [];
+            $normalizedRoles = $this->normalizeContentRows(
+                $roles,
+                ['title', 'period'],
+                ['title'],
+                "experiences.{$index}.roles",
+            );
+
+            if ($name === '' && $normalizedRoles === []) {
+                continue;
+            }
+            if ($name === '') {
+                throw ValidationException::withMessages([
+                    "experiences.{$index}.organization" => 'Masukkan nama organisasi untuk peran atau kegiatan ini.',
+                ]);
+            }
+            if ($normalizedRoles === []) {
+                throw ValidationException::withMessages([
+                    "experiences.{$index}.roles" => 'Tambahkan minimal satu peran atau kegiatan untuk organisasi ini.',
+                ]);
+            }
+
+            foreach ($normalizedRoles as $role) {
+                $rows[] = [
+                    'organization' => $name,
+                    'title' => $role['title'],
+                    'period' => $role['period'],
+                ];
+            }
+        }
+
+        return $rows;
     }
 
     /**

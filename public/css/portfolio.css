@@ -346,6 +346,13 @@ html.home-loaded .home-loader { opacity: 0; visibility: hidden; pointer-events: 
 .admin-entry-card-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 13px; color: var(--ink); font-size: 12px; }
 .admin-entry-card-heading .button { min-height: 32px; padding: 0 10px; font-size: 10px; }
 .admin-entry-fields.admin-form-grid { padding: 0; }
+.admin-roles { margin-top: 16px; padding-top: 16px; border-top: 1px solid #e6ebf1; }
+.admin-roles-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; color: var(--ink); font-size: 12px; }
+.admin-roles-heading .button, .admin-role-card-heading .button { min-height: 32px; padding: 0 10px; font-size: 10px; }
+.admin-role-list { display: grid; gap: 10px; }
+.admin-role-card { min-width: 0; margin: 0; padding: 14px; border: 1px solid #e6ebf1; border-radius: 10px; background: #f9fbfe; }
+.admin-role-card-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; color: #536780; font-size: 11px; }
+.admin-content-save { justify-content: flex-end; padding-top: 14px; border-top: 1px solid #e6ebf1; }
 .admin-entry-fields .admin-entry-wide, .admin-entry-fields-single label { grid-column: 1 / -1; }
 .admin-projects-heading { align-items: center; }
 .admin-project-dialog { width: min(820px, calc(100% - 32px)); max-width: none; max-height: calc(100dvh - 32px); padding: 0; overflow: auto; border: 0; border-radius: 16px; color: var(--ink); background: #f7f9fc; box-shadow: 0 24px 80px rgb(3 14 35 / 35%); }

@@ -86,14 +86,31 @@
                     $contentEntries = [
                         'education' => old('education', $profile->education->map(fn ($item) => ['level' => $item->level, 'institution' => $item->institution, 'period' => $item->period])->all()),
                         'skills' => old('skills', $profile->skills->map(fn ($item) => ['name' => $item->name])->all()),
-                        'experiences' => old('experiences', $profile->experiences->map(fn ($item) => ['organization' => $item->organization, 'title' => $item->title, 'period' => $item->period, 'description' => $item->description])->all()),
+                        'experiences' => old('experiences', $profile->experiences->groupBy('organization')->map(fn ($items) => [
+                            'organization' => $items->first()->organization,
+                            'roles' => $items->map(fn ($item) => ['title' => $item->title, 'period' => $item->period])->values()->all(),
+                        ])->values()->all()),
                         'achievements' => old('achievements', $profile->achievements->map(fn ($item) => ['title' => $item->title, 'issuer' => $item->issuer, 'period' => $item->period])->all()),
                     ];
                     foreach ($contentEntries as $entryType => $entries) {
                         $entries = is_array($entries) ? array_filter($entries, 'is_array') : [];
+                        if ($entryType === 'experiences') {
+                            foreach ($entries as $index => $entry) {
+                                $roles = $entry['roles'] ?? [];
+                                $roles = is_array($roles) ? array_values(array_filter($roles, 'is_array')) : [];
+                                $entries[$index] = [
+                                    'organization' => is_string($entry['organization'] ?? null) ? $entry['organization'] : '',
+                                    'roles' => $roles === [] ? [[]] : $roles,
+                                ];
+                            }
+                            $contentEntries[$entryType] = $entries === []
+                                ? [['organization' => '', 'roles' => [[]]]]
+                                : array_values($entries);
+                            continue;
+                        }
                         $contentEntries[$entryType] = $entries === [] ? [[]] : $entries;
                     }
-                    $activeContentTab = old('active_tab', 'education');
+                    $activeContentTab = old('active_tab', session('active_tab', 'education'));
                     if (!is_string($activeContentTab) || !array_key_exists($activeContentTab, $contentEntries)) {
                         $activeContentTab = 'education';
                     }
@@ -132,6 +149,7 @@
                                     </div>
                                 </fieldset>
                             </template>
+                            <div class="admin-form-footer admin-content-save"><button class="button button-primary" type="submit">Simpan pendidikan</button></div>
                         </section>
                         <section class="admin-content-group" id="content-panel-skills" role="tabpanel" aria-labelledby="content-tab-skills" tabindex="0" data-content-panel="skills" @if($activeContentTab !== 'skills') hidden @endif>
                             <header class="admin-content-heading"><div><h2 id="skills-heading">Keahlian</h2><p>Tambahkan keahlian satu per satu.</p></div><button class="button button-quiet" type="button" data-add-entry="skills">+ Tambah keahlian</button></header>
@@ -153,33 +171,73 @@
                                     </div>
                                 </fieldset>
                             </template>
+                            <div class="admin-form-footer admin-content-save"><button class="button button-primary" type="submit">Simpan keahlian</button></div>
                         </section>
                         <section class="admin-content-group" id="content-panel-experiences" role="tabpanel" aria-labelledby="content-tab-experiences" tabindex="0" data-content-panel="experiences" @if($activeContentTab !== 'experiences') hidden @endif>
-                            <header class="admin-content-heading"><div><h2 id="experiences-heading">Pengalaman organisasi</h2><p>Kelola organisasi dan peran atau kegiatan yang pernah dilakukan.</p></div><button class="button button-quiet" type="button" data-add-entry="experiences">+ Tambah pengalaman</button></header>
+                            <header class="admin-content-heading"><div><h2 id="experiences-heading">Pengalaman organisasi</h2><p>Tambahkan organisasi, lalu kelola peran atau kegiatan beserta periodenya.</p></div><button class="button button-quiet" type="button" data-add-entry="experiences">+ Tambah organisasi</button></header>
                             <div class="admin-entry-list" data-entry-list="experiences">
-                                @foreach($contentEntries['experiences'] as $index => $item)
-                                    <fieldset class="admin-entry-card">
-                                        <div class="admin-entry-card-heading"><strong data-entry-title>Pengalaman {{ $loop->iteration }}</strong><button class="button button-danger" type="button" data-remove-entry>Hapus</button></div>
-                                        <div class="admin-entry-fields admin-form-grid">
-                                            <label>Nama organisasi<input name="experiences[{{ $index }}][organization]" value="{{ data_get($item, 'organization') }}" maxlength="255" placeholder="Nama organisasi"></label>
-                                            <label>Peran / kegiatan<input name="experiences[{{ $index }}][title]" value="{{ data_get($item, 'title') }}" maxlength="255" placeholder="Contoh: Anggota, Sekretaris"></label>
-                                            <label>Periode<input name="experiences[{{ $index }}][period]" value="{{ data_get($item, 'period') }}" maxlength="255" placeholder="2024 - 2025"></label>
-                                            <label class="admin-entry-wide">Deskripsi<textarea name="experiences[{{ $index }}][description]" rows="3" maxlength="5000" placeholder="Ceritakan tanggung jawab atau kegiatan utama">{{ data_get($item, 'description') }}</textarea></label>
+                                @foreach($contentEntries['experiences'] as $index => $organization)
+                                    <fieldset class="admin-entry-card admin-organization-card">
+                                        <div class="admin-entry-card-heading"><strong data-entry-title>Organisasi {{ $loop->iteration }}</strong><button class="button button-danger" type="button" data-remove-entry>Hapus organisasi</button></div>
+                                        <div class="admin-entry-fields admin-form-grid admin-entry-fields-single">
+                                            <label>Nama organisasi<input name="experiences[{{ $index }}][organization]" value="{{ data_get($organization, 'organization') }}" maxlength="255" placeholder="Nama organisasi"></label>
+                                        </div>
+                                        <div class="admin-roles">
+                                            <div class="admin-roles-heading"><strong>Peran / Kegiatan</strong><button class="button button-quiet" type="button" data-add-role>+ Tambah peran / kegiatan</button></div>
+                                            <div class="admin-role-list" data-role-list>
+                                                @foreach(data_get($organization, 'roles', []) as $roleIndex => $role)
+                                                    <fieldset class="admin-role-card" data-role-entry>
+                                                        <div class="admin-role-card-heading"><strong data-role-title>Peran / Kegiatan {{ $loop->iteration }}</strong><button class="button button-danger" type="button" data-remove-role>Hapus peran</button></div>
+                                                        <div class="admin-entry-fields admin-form-grid">
+                                                            <label>Peran / kegiatan<input name="experiences[{{ $index }}][roles][{{ $roleIndex }}][title]" value="{{ data_get($role, 'title') }}" maxlength="255" placeholder="Contoh: Anggota, Sekretaris"></label>
+                                                            <label>Periode<input name="experiences[{{ $index }}][roles][{{ $roleIndex }}][period]" value="{{ data_get($role, 'period') }}" maxlength="255" placeholder="2024 - 2025"></label>
+                                                        </div>
+                                                    </fieldset>
+                                                @endforeach
+                                            </div>
+                                            <template data-role-template>
+                                                <fieldset class="admin-role-card" data-role-entry>
+                                                    <div class="admin-role-card-heading"><strong data-role-title>Peran / Kegiatan baru</strong><button class="button button-danger" type="button" data-remove-role>Hapus peran</button></div>
+                                                    <div class="admin-entry-fields admin-form-grid">
+                                                        <label>Peran / kegiatan<input name="experiences[{{ $index }}][roles][__ROLE_INDEX__][title]" maxlength="255" placeholder="Contoh: Anggota, Sekretaris"></label>
+                                                        <label>Periode<input name="experiences[{{ $index }}][roles][__ROLE_INDEX__][period]" maxlength="255" placeholder="2024 - 2025"></label>
+                                                    </div>
+                                                </fieldset>
+                                            </template>
                                         </div>
                                     </fieldset>
                                 @endforeach
                             </div>
                             <template data-entry-template="experiences">
-                                <fieldset class="admin-entry-card">
-                                    <div class="admin-entry-card-heading"><strong data-entry-title>Pengalaman baru</strong><button class="button button-danger" type="button" data-remove-entry>Hapus</button></div>
-                                    <div class="admin-entry-fields admin-form-grid">
+                                <fieldset class="admin-entry-card admin-organization-card">
+                                    <div class="admin-entry-card-heading"><strong data-entry-title>Organisasi baru</strong><button class="button button-danger" type="button" data-remove-entry>Hapus organisasi</button></div>
+                                    <div class="admin-entry-fields admin-form-grid admin-entry-fields-single">
                                         <label>Nama organisasi<input name="experiences[__INDEX__][organization]" maxlength="255" placeholder="Nama organisasi"></label>
-                                        <label>Peran / kegiatan<input name="experiences[__INDEX__][title]" maxlength="255" placeholder="Contoh: Anggota, Sekretaris"></label>
-                                        <label>Periode<input name="experiences[__INDEX__][period]" maxlength="255" placeholder="2024 - 2025"></label>
-                                        <label class="admin-entry-wide">Deskripsi<textarea name="experiences[__INDEX__][description]" rows="3" maxlength="5000" placeholder="Ceritakan tanggung jawab atau kegiatan utama"></textarea></label>
+                                    </div>
+                                    <div class="admin-roles">
+                                        <div class="admin-roles-heading"><strong>Peran / Kegiatan</strong><button class="button button-quiet" type="button" data-add-role>+ Tambah peran / kegiatan</button></div>
+                                        <div class="admin-role-list" data-role-list>
+                                            <fieldset class="admin-role-card" data-role-entry>
+                                                <div class="admin-role-card-heading"><strong data-role-title>Peran / Kegiatan 1</strong><button class="button button-danger" type="button" data-remove-role>Hapus peran</button></div>
+                                                <div class="admin-entry-fields admin-form-grid">
+                                                    <label>Peran / kegiatan<input name="experiences[__INDEX__][roles][0][title]" maxlength="255" placeholder="Contoh: Anggota, Sekretaris"></label>
+                                                    <label>Periode<input name="experiences[__INDEX__][roles][0][period]" maxlength="255" placeholder="2024 - 2025"></label>
+                                                </div>
+                                            </fieldset>
+                                        </div>
+                                        <template data-role-template>
+                                            <fieldset class="admin-role-card" data-role-entry>
+                                                <div class="admin-role-card-heading"><strong data-role-title>Peran / Kegiatan baru</strong><button class="button button-danger" type="button" data-remove-role>Hapus peran</button></div>
+                                                <div class="admin-entry-fields admin-form-grid">
+                                                    <label>Peran / kegiatan<input name="experiences[__INDEX__][roles][__ROLE_INDEX__][title]" maxlength="255" placeholder="Contoh: Anggota, Sekretaris"></label>
+                                                    <label>Periode<input name="experiences[__INDEX__][roles][__ROLE_INDEX__][period]" maxlength="255" placeholder="2024 - 2025"></label>
+                                                </div>
+                                            </fieldset>
+                                        </template>
                                     </div>
                                 </fieldset>
                             </template>
+                            <div class="admin-form-footer admin-content-save"><button class="button button-primary" type="submit">Simpan pengalaman</button></div>
                         </section>
                         <section class="admin-content-group" id="content-panel-achievements" role="tabpanel" aria-labelledby="content-tab-achievements" tabindex="0" data-content-panel="achievements" @if($activeContentTab !== 'achievements') hidden @endif>
                             <header class="admin-content-heading"><div><h2 id="achievements-heading">Prestasi</h2><p>Tambahkan nama prestasi beserta penyelenggara dan tahunnya.</p></div><button class="button button-quiet" type="button" data-add-entry="achievements">+ Tambah prestasi</button></header>
@@ -205,8 +263,8 @@
                                     </div>
                                 </fieldset>
                             </template>
+                            <div class="admin-form-footer admin-content-save"><button class="button button-primary" type="submit">Simpan prestasi</button></div>
                         </section>
-                        <div class="admin-form-footer"><button class="button button-primary" type="submit">Simpan pendidikan & konten</button></div>
                     </form>
                 </section>
             @elseif($page === 'contact')

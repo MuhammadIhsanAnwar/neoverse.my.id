@@ -59,7 +59,7 @@
         <div class="tags">@foreach($profile->skills as $skill)<span>{{ $skill->name }}</span>@endforeach</div>
         <h2>Pengalaman Organisasi</h2>
         @foreach($profile->experiences as $item)
-            <div class="cv-entry"><strong>{{ $item->title }} - {{ $item->organization }}</strong><span>{{ $item->period }}</span><p>{{ $item->description }}</p></div>
+            <div class="cv-entry"><strong>{{ $item->title }} - {{ $item->organization }}</strong><span>{{ $item->period }}</span>@if($item->description)<p>{{ $item->description }}</p>@endif</div>
         @endforeach
         <h2>Prestasi</h2>
         @foreach($profile->achievements as $item)

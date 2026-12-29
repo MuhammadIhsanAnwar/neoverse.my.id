@@ -2,7 +2,7 @@
     const labels = {
         education: 'Pendidikan',
         skills: 'Keahlian',
-        experiences: 'Pengalaman',
+        experiences: 'Organisasi',
         achievements: 'Prestasi',
     };
     const tabs = [...document.querySelectorAll('[data-content-tab]')];
@@ -46,6 +46,15 @@
         });
     };
 
+    const refreshRoleLabels = (list) => {
+        list.querySelectorAll('[data-role-entry]').forEach((entry, index) => {
+            const title = entry.querySelector('[data-role-title]');
+            if (title) {
+                title.textContent = `Peran / Kegiatan ${index + 1}`;
+            }
+        });
+    };
+
     document.addEventListener('click', (event) => {
         if (!(event.target instanceof Element)) {
             return;
@@ -54,6 +63,33 @@
         const tab = event.target.closest('[data-content-tab]');
         if (tab) {
             activateTab(tab.dataset.contentTab);
+            return;
+        }
+
+        const addRoleButton = event.target.closest('[data-add-role]');
+        if (addRoleButton) {
+            const organization = addRoleButton.closest('.admin-organization-card');
+            const list = organization?.querySelector('[data-role-list]');
+            const template = organization?.querySelector('template[data-role-template]');
+
+            if (!list || !(template instanceof HTMLTemplateElement)) {
+                console.error('Template peran/kegiatan tidak ditemukan untuk organisasi ini.');
+                return;
+            }
+
+            const existingIndices = [...list.querySelectorAll('[name]')]
+                .map((field) => field.name.match(/\[roles\]\[(\d+)\]/))
+                .filter(Boolean)
+                .map((match) => Number(match[1]));
+            const nextIndex = Math.max(-1, ...existingIndices) + 1;
+            const role = template.content.cloneNode(true);
+
+            role.querySelectorAll('[name]').forEach((field) => {
+                field.name = field.name.replace(/__ROLE_INDEX__/g, String(nextIndex));
+            });
+            list.append(role);
+            refreshRoleLabels(list);
+            list.lastElementChild?.querySelector('input')?.focus();
             return;
         }
 
@@ -80,9 +116,25 @@
             entry.querySelectorAll('[name]').forEach((field) => {
                 field.name = field.name.replace(/__INDEX__/g, String(nextIndex));
             });
+            entry.querySelectorAll('template[data-role-template]').forEach((roleTemplate) => {
+                roleTemplate.content.querySelectorAll('[name]').forEach((field) => {
+                    field.name = field.name.replace(/__INDEX__/g, String(nextIndex));
+                });
+            });
             list.append(entry);
             refreshLabels(list);
             list.lastElementChild?.querySelector('input, textarea')?.focus();
+            return;
+        }
+
+        const removeRoleButton = event.target.closest('[data-remove-role]');
+        if (removeRoleButton) {
+            const role = removeRoleButton.closest('[data-role-entry]');
+            const list = role?.parentElement;
+            role?.remove();
+            if (list instanceof HTMLElement && list.matches('[data-role-list]')) {
+                refreshRoleLabels(list);
+            }
             return;
         }
 
