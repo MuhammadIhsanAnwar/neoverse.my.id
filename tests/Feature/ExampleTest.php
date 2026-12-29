@@ -66,6 +66,8 @@ class ExampleTest extends TestCase
             ->assertSee('connection-meter', false)
             ->assertSee('connectionValue', false)
             ->assertSee('connectionFill', false)
+            ->assertSee('role="progressbar"', false)
+            ->assertSee('aria-label="Perkiraan progres pemuatan"', false)
             ->assertSee('js/home-loader.js')
             ->assertSee('data-page-transition', false);
     }
@@ -196,6 +198,8 @@ class ExampleTest extends TestCase
 
         $this->get('/admin')->assertOk()
             ->assertSee('Ringkasan')
+            ->assertDontSee('Setiap menu memiliki halamannya sendiri. Perubahan disimpan ke database.')
+            ->assertDontSee('Lihat website')
             ->assertSee('href="'.route('admin.profile').'"', false)
             ->assertSee('<a class="brand" href="'.route('home').'" data-page-transition>', false);
         $this->get('/admin/profile')->assertOk()->assertSee('Simpan profil')->assertSee('name="name"', false);

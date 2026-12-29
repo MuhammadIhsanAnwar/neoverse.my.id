@@ -12,13 +12,48 @@
     const minimumVisibleMs = 2500;
     let startedAt = performance.now();
     let finished = false;
+    let progress = 0;
+    let networkSpeed = null;
+    let lastProgressAt = performance.now();
+    let progressAnimationActive = false;
 
     const setMeter = (speed, label, detail) => {
         value.textContent = label;
         note.textContent = detail;
-        fill.style.width = `${Math.max(4, Math.min(100, speed / 25 * 100))}%`;
-        fill.setAttribute('aria-valuenow', String(Math.round(speed * 10) / 10));
-        fill.setAttribute('aria-valuetext', label);
+        networkSpeed = Number.isFinite(speed) && speed > 0 ? speed : null;
+        const sweepDuration = networkSpeed === null
+            ? 1.2
+            : Math.max(0.7, Math.min(2.5, 3 / Math.sqrt(networkSpeed)));
+        fill.style.setProperty('--connection-sweep-duration', `${sweepDuration.toFixed(2)}s`);
+    };
+
+    const renderProgress = () => {
+        const roundedProgress = Math.round(progress);
+        fill.style.width = `${progress}%`;
+        fill.setAttribute('aria-valuenow', String(roundedProgress));
+        fill.setAttribute('aria-valuetext', `${roundedProgress}%`);
+    };
+
+    const estimatedLoadDuration = () => networkSpeed === null
+        ? 9000
+        : Math.max(2800, Math.min(22000, 9000 / Math.sqrt(networkSpeed)));
+
+    const animateProgress = (now) => {
+        if (!progressAnimationActive) {
+            return;
+        }
+
+        const elapsed = Math.min(now - lastProgressAt, 250);
+        lastProgressAt = now;
+        progress = Math.min(92, progress + elapsed / estimatedLoadDuration() * 92);
+        renderProgress();
+        window.requestAnimationFrame(animateProgress);
+    };
+
+    const startProgressAnimation = () => {
+        progressAnimationActive = true;
+        lastProgressAt = performance.now();
+        window.requestAnimationFrame(animateProgress);
     };
 
     const estimateFromResources = () => {
@@ -51,7 +86,7 @@
 
     const updateMeter = () => {
         if (!navigator.onLine) {
-            setMeter(0.1, 'Offline', 'Browser melaporkan tidak ada koneksi internet.');
+            setMeter(null, 'Offline', 'Browser melaporkan tidak ada koneksi internet.');
             return;
         }
 
@@ -73,11 +108,25 @@
         }
 
         if (connection && connection.effectiveType) {
-            setMeter(1, connection.effectiveType.toUpperCase(), 'Perkiraan jenis koneksi dari browser.');
+            const estimatedSpeeds = { 'slow-2g': 0.05, '2g': 0.15, '3g': 0.7, '4g': 5 };
+            const estimatedSpeed = estimatedSpeeds[connection.effectiveType.toLowerCase()] ?? null;
+            setMeter(estimatedSpeed, connection.effectiveType.toUpperCase(), 'Perkiraan jenis koneksi dari browser.');
             return;
         }
 
-        setMeter(1, 'Online', 'Browser tidak menyediakan data kecepatan jaringan.');
+        setMeter(null, 'Online', 'Data kecepatan tidak tersedia; progres mengikuti waktu muat halaman.');
+    };
+
+    const hideLoader = () => {
+        progressAnimationActive = false;
+        progress = 100;
+        renderProgress();
+        fill.setAttribute('aria-valuetext', 'Halaman siap');
+        window.setTimeout(() => {
+            document.documentElement.classList.remove('has-home-loader');
+            document.documentElement.classList.add('home-loaded');
+            loader.setAttribute('aria-hidden', 'true');
+        }, 450);
     };
 
     const finishLoading = () => {
@@ -87,11 +136,7 @@
 
         finished = true;
         updateMeter();
-        window.setTimeout(() => {
-            document.documentElement.classList.remove('has-home-loader');
-            document.documentElement.classList.add('home-loaded');
-            loader.setAttribute('aria-hidden', 'true');
-        }, Math.max(0, minimumVisibleMs - (performance.now() - startedAt)));
+        window.setTimeout(hideLoader, Math.max(0, minimumVisibleMs - (performance.now() - startedAt)));
     };
 
     window.addEventListener('pageshow', (event) => {
@@ -100,17 +145,24 @@
         }
 
         finished = false;
+        progress = 0;
+        renderProgress();
         startedAt = performance.now();
         document.documentElement.classList.remove('home-loaded');
         document.documentElement.classList.add('has-home-loader');
         loader.removeAttribute('aria-hidden');
+        startProgressAnimation();
         finishLoading();
     });
 
     updateMeter();
+    startProgressAnimation();
     if (connection && typeof connection.addEventListener === 'function') {
         connection.addEventListener('change', updateMeter);
     }
     window.addEventListener('load', finishLoading, { once: true });
-    window.setTimeout(finishLoading, 12000);
+    const fallbackDuration = networkSpeed === null
+        ? (navigator.onLine ? 30000 : 12000)
+        : Math.max(12000, Math.min(45000, 30000 / Math.sqrt(networkSpeed)));
+    window.setTimeout(finishLoading, fallbackDuration);
 })();

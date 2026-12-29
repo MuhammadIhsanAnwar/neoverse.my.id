@@ -33,7 +33,6 @@
     <header class="admin-topbar">
         <a class="brand" href="{{ route('home') }}" data-page-transition><img class="brand-logo" src="{{ asset('storage/logo/Neoverse%20No%20Bg.png') }}" alt="Neoverse"><small>ADMIN</small></a>
         <div class="admin-top-actions">
-            <a class="button button-quiet" href="{{ route('home') }}" target="_blank" rel="noopener">Lihat website</a>
             <form method="POST" action="{{ route('admin.logout') }}">@csrf<button class="button button-quiet" type="submit">Keluar</button></form>
         </div>
     </header>
@@ -43,7 +42,6 @@
             @foreach($pageTitles as $routePage => $title)
                 <a href="{{ $routePage === 'dashboard' ? route('admin.index') : route('admin.'.$routePage) }}" @class(['active' => $page === $routePage]) @if($page === $routePage) aria-current="page" @endif>{{ $title }}</a>
             @endforeach
-            <div class="sidebar-note">Setiap menu memiliki halamannya sendiri. Perubahan disimpan ke database.</div>
         </aside>
         <div class="admin-main">
             @if(session('status'))

@@ -24,7 +24,7 @@
         <h1 class="home-loader-title">Menyiapkan pengalaman Anda</h1>
         <div class="connection-meter">
             <div class="connection-meter-heading"><span>Koneksi jaringan</span><strong id="connectionValue">Memeriksa...</strong></div>
-            <div class="connection-meter-track"><span class="connection-meter-fill" id="connectionFill" role="meter" aria-label="Kecepatan koneksi" aria-valuemin="0" aria-valuemax="25"></span></div>
+            <div class="connection-meter-track"><span class="connection-meter-fill" id="connectionFill" role="progressbar" aria-label="Perkiraan progres pemuatan" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0%"></span></div>
             <small class="connection-meter-note" id="connectionNote">Mengukur koneksi browser...</small>
         </div>
         <p class="home-loader-footnote">Tampilan akan terbuka setelah halaman siap.</p>
