@@ -83,7 +83,7 @@
             </article>
             <article class="education-panel reveal">
                 <h3>Pendidikan</h3>
-                @forelse($profile->education as $item)
+                @forelse($profile->education->sortByDesc('sort_order') as $item)
                     <div class="education-item">
                         <span class="education-mark">{{ $loop->iteration < 10 ? '0'.$loop->iteration : $loop->iteration }}</span>
                         <div><strong>{{ $item->institution }}</strong><span>{{ $item->level }}</span></div>
@@ -97,7 +97,7 @@
         <div class="skills-panel reveal">
             <div><p class="eyebrow">Toolkit</p><h3>Keahlian yang saya gunakan</h3></div>
             <div class="tags skill-tags">
-                @foreach($profile->skills as $skill)
+                @foreach($profile->skills->sortByDesc('sort_order') as $skill)
                     <span>{{ $skill->name }}</span>
                 @endforeach
             </div>
@@ -112,10 +112,10 @@
         <div class="journey-grid">
             <article class="journey-panel reveal">
                 <h3>Pengalaman organisasi</h3>
-                @forelse($profile->experiences->groupBy('organization') as $organization => $items)
+                @forelse($profile->experiences->groupBy('organization')->reverse() as $organization => $items)
                     <div class="journey-organization">
                         <h4 class="journey-organization-title">{{ $organization ?: 'Organisasi lain' }}</h4>
-                        @foreach($items as $item)
+                        @foreach($items->sortByDesc('sort_order') as $item)
                             <div class="journey-item">
                                 <span class="journey-line"></span>
                                 <div><small>{{ $item->period }}</small><h5>{{ $item->title }}</h5>@if($item->description)<p class="journey-description">{{ $item->description }}</p>@endif</div>
@@ -128,7 +128,7 @@
             </article>
             <article class="achievement-panel reveal">
                 <h3>Pencapaian</h3>
-                @forelse($profile->achievements as $item)
+                @forelse($profile->achievements->sortByDesc('sort_order') as $item)
                     <div class="achievement-item">
                         <span class="achievement-star"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 2.8 6.7L22 12l-7.2 3.3L12 22l-2.8-6.7L2 12l7.2-3.3L12 2Z" fill="currentColor" stroke="none"/></svg></span>
                         <div><strong>{{ $item->title }}</strong><span>{{ $item->issuer }}@if($item->period) · {{ $item->period }}@endif</span></div>

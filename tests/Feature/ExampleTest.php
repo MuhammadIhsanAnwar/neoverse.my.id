@@ -473,7 +473,19 @@ class ExampleTest extends TestCase
             ->assertSee('Developer')
             ->assertSee('UI Designer')
             ->assertSee('BEM USU');
-        $this->assertSame(1, substr_count($homepage->getContent(), '<h4 class="journey-organization-title">Neoverse</h4>'));
+        $homepageHtml = $homepage->getContent();
+        $this->assertSame(1, substr_count($homepageHtml, '<h4 class="journey-organization-title">Neoverse</h4>'));
+        $this->assertLessThan(
+            strpos($homepageHtml, '<strong>MAN Asahan</strong>'),
+            strpos($homepageHtml, '<strong>Universitas Sumatera Utara</strong>'),
+        );
+        $this->assertLessThan(strpos($homepageHtml, '<span>PHP</span>'), strpos($homepageHtml, '<span>Laravel</span>'));
+        $this->assertLessThan(
+            strpos($homepageHtml, '<h4 class="journey-organization-title">BEM USU</h4>'),
+            strpos($homepageHtml, '<h4 class="journey-organization-title">Neoverse</h4>'),
+        );
+        $this->assertLessThan(strpos($homepageHtml, '<h5>UI Designer</h5>'), strpos($homepageHtml, '<h5>Developer</h5>'));
+        $this->assertLessThan(strpos($homepageHtml, '<strong>Finalis</strong>'), strpos($homepageHtml, '<strong>Juara</strong>'));
         $profileAvatar = DB::table('profiles')->value('avatar');
         $this->assertStringStartsWith('storage/uploads/profile-photos/', $profileAvatar);
         Storage::disk('public')->assertExists(Str::after($profileAvatar, 'storage/uploads/'));
