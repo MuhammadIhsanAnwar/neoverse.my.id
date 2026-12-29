@@ -12,6 +12,12 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,600;1,700;1,800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/portfolio.css') }}?v={{ filemtime(public_path('css/portfolio.css')) }}">
+    @if($page === 'content')
+        <script src="{{ asset('js/admin-content.js') }}?v={{ filemtime(public_path('js/admin-content.js')) }}" defer></script>
+    @endif
+    @if($page === 'projects')
+        <script src="{{ asset('js/admin-projects.js') }}?v={{ filemtime(public_path('js/admin-projects.js')) }}" defer></script>
+    @endif
     <script src="{{ asset('js/page-transitions.js') }}" defer></script>
 </head>
 <body class="admin-page">
@@ -78,14 +84,120 @@
                     </form>
                 </section>
             @elseif($page === 'content')
+                @php
+                    $contentEntries = [
+                        'education' => old('education', $profile->education->map(fn ($item) => ['level' => $item->level, 'institution' => $item->institution, 'period' => $item->period])->all()),
+                        'skills' => old('skills', $profile->skills->map(fn ($item) => ['name' => $item->name])->all()),
+                        'experiences' => old('experiences', $profile->experiences->map(fn ($item) => ['organization' => $item->organization, 'title' => $item->title, 'period' => $item->period, 'description' => $item->description])->all()),
+                        'achievements' => old('achievements', $profile->achievements->map(fn ($item) => ['title' => $item->title, 'issuer' => $item->issuer, 'period' => $item->period])->all()),
+                    ];
+                    foreach ($contentEntries as $entryType => $entries) {
+                        $entries = is_array($entries) ? array_filter($entries, 'is_array') : [];
+                        $contentEntries[$entryType] = $entries === [] ? [[]] : $entries;
+                    }
+                @endphp
                 <section class="admin-section">
-                    <div class="admin-section-heading"><div><p class="eyebrow">Konten</p><h1>Pendidikan & konten</h1><p>Satu baris untuk setiap item. Kolom dipisahkan dengan tanda <code>|</code>.</p></div></div>
-                    <form class="admin-card admin-form-grid" method="POST" action="{{ route('admin.content.update') }}">
+                    <div class="admin-section-heading"><div><p class="eyebrow">Konten</p><h1>Pendidikan & konten</h1><p>Isi tiap kolom secara terpisah. Tambahkan atau hapus item sesuai kebutuhan.</p></div></div>
+                    <form class="admin-content-form" method="POST" action="{{ route('admin.content.update') }}">
                         @csrf @method('PUT')
-                        <label>Pendidikan<textarea name="education_text" rows="5" placeholder="S1 | Universitas | 2025 - sekarang">{{ old('education_text', $profile->education->map(fn ($item) => "{$item->level} | {$item->institution} | {$item->period}")->implode("\n")) }}</textarea><small>Format: jenjang | institusi | periode</small></label>
-                        <label>Keahlian<textarea name="skills_text" rows="5" placeholder="Laravel">{{ old('skills_text', $profile->skills->pluck('name')->implode("\n")) }}</textarea><small>Satu keahlian per baris</small></label>
-                        <label>Pengalaman organisasi<textarea name="experiences_text" rows="7" placeholder="Organisasi | kegiatan/peran | periode | deskripsi">{{ old('experiences_text', $profile->experiences->map(fn ($item) => "{$item->organization} | {$item->title} | {$item->period} | {$item->description}")->implode("\n")) }}</textarea><small>Format: organisasi | kegiatan/peran | periode | deskripsi</small></label>
-                        <label>Prestasi<textarea name="achievements_text" rows="7" placeholder="Nama prestasi | penyelenggara | tahun">{{ old('achievements_text', $profile->achievements->map(fn ($item) => "{$item->title} | {$item->issuer} | {$item->period}")->implode("\n")) }}</textarea><small>Format: prestasi | penyelenggara | tahun</small></label>
+                        <section class="admin-content-group" aria-labelledby="education-heading">
+                            <header class="admin-content-heading"><div><h2 id="education-heading">Pendidikan</h2><p>Masukkan jenjang, nama sekolah atau kampus, dan periode.</p></div><button class="button button-quiet" type="button" data-add-entry="education">+ Tambah pendidikan</button></header>
+                            <div class="admin-entry-list" data-entry-list="education">
+                                @foreach($contentEntries['education'] as $index => $item)
+                                    <fieldset class="admin-entry-card">
+                                        <div class="admin-entry-card-heading"><strong data-entry-title>Pendidikan {{ $loop->iteration }}</strong><button class="button button-danger" type="button" data-remove-entry>Hapus</button></div>
+                                        <div class="admin-entry-fields admin-form-grid">
+                                            <label>Jenjang<input name="education[{{ $index }}][level]" value="{{ data_get($item, 'level') }}" maxlength="255" placeholder="S1" required></label>
+                                            <label>Nama sekolah / kampus<input name="education[{{ $index }}][institution]" value="{{ data_get($item, 'institution') }}" maxlength="255" placeholder="Universitas ..." required></label>
+                                            <label>Periode<input name="education[{{ $index }}][period]" value="{{ data_get($item, 'period') }}" maxlength="255" placeholder="2024 - sekarang"></label>
+                                        </div>
+                                    </fieldset>
+                                @endforeach
+                            </div>
+                            <template data-entry-template="education">
+                                <fieldset class="admin-entry-card">
+                                    <div class="admin-entry-card-heading"><strong data-entry-title>Pendidikan baru</strong><button class="button button-danger" type="button" data-remove-entry>Hapus</button></div>
+                                    <div class="admin-entry-fields admin-form-grid">
+                                        <label>Jenjang<input name="education[__INDEX__][level]" maxlength="255" placeholder="S1" required></label>
+                                        <label>Nama sekolah / kampus<input name="education[__INDEX__][institution]" maxlength="255" placeholder="Universitas ..." required></label>
+                                        <label>Periode<input name="education[__INDEX__][period]" maxlength="255" placeholder="2024 - sekarang"></label>
+                                    </div>
+                                </fieldset>
+                            </template>
+                        </section>
+                        <section class="admin-content-group" aria-labelledby="skills-heading">
+                            <header class="admin-content-heading"><div><h2 id="skills-heading">Keahlian</h2><p>Tambahkan keahlian satu per satu.</p></div><button class="button button-quiet" type="button" data-add-entry="skills">+ Tambah keahlian</button></header>
+                            <div class="admin-entry-list" data-entry-list="skills">
+                                @foreach($contentEntries['skills'] as $index => $item)
+                                    <fieldset class="admin-entry-card">
+                                        <div class="admin-entry-card-heading"><strong data-entry-title>Keahlian {{ $loop->iteration }}</strong><button class="button button-danger" type="button" data-remove-entry>Hapus</button></div>
+                                        <div class="admin-entry-fields admin-form-grid admin-entry-fields-single">
+                                            <label>Nama keahlian<input name="skills[{{ $index }}][name]" value="{{ data_get($item, 'name') }}" maxlength="255" placeholder="Contoh: Laravel" required></label>
+                                        </div>
+                                    </fieldset>
+                                @endforeach
+                            </div>
+                            <template data-entry-template="skills">
+                                <fieldset class="admin-entry-card">
+                                    <div class="admin-entry-card-heading"><strong data-entry-title>Keahlian baru</strong><button class="button button-danger" type="button" data-remove-entry>Hapus</button></div>
+                                    <div class="admin-entry-fields admin-form-grid admin-entry-fields-single">
+                                        <label>Nama keahlian<input name="skills[__INDEX__][name]" maxlength="255" placeholder="Contoh: Laravel" required></label>
+                                    </div>
+                                </fieldset>
+                            </template>
+                        </section>
+                        <section class="admin-content-group" aria-labelledby="experiences-heading">
+                            <header class="admin-content-heading"><div><h2 id="experiences-heading">Pengalaman organisasi</h2><p>Kelola organisasi dan peran atau kegiatan yang pernah dilakukan.</p></div><button class="button button-quiet" type="button" data-add-entry="experiences">+ Tambah pengalaman</button></header>
+                            <div class="admin-entry-list" data-entry-list="experiences">
+                                @foreach($contentEntries['experiences'] as $index => $item)
+                                    <fieldset class="admin-entry-card">
+                                        <div class="admin-entry-card-heading"><strong data-entry-title>Pengalaman {{ $loop->iteration }}</strong><button class="button button-danger" type="button" data-remove-entry>Hapus</button></div>
+                                        <div class="admin-entry-fields admin-form-grid">
+                                            <label>Nama organisasi<input name="experiences[{{ $index }}][organization]" value="{{ data_get($item, 'organization') }}" maxlength="255" placeholder="Nama organisasi" required></label>
+                                            <label>Peran / kegiatan<input name="experiences[{{ $index }}][title]" value="{{ data_get($item, 'title') }}" maxlength="255" placeholder="Contoh: Anggota, Sekretaris" required></label>
+                                            <label>Periode<input name="experiences[{{ $index }}][period]" value="{{ data_get($item, 'period') }}" maxlength="255" placeholder="2024 - 2025"></label>
+                                            <label class="admin-entry-wide">Deskripsi<textarea name="experiences[{{ $index }}][description]" rows="3" maxlength="5000" placeholder="Ceritakan tanggung jawab atau kegiatan utama">{{ data_get($item, 'description') }}</textarea></label>
+                                        </div>
+                                    </fieldset>
+                                @endforeach
+                            </div>
+                            <template data-entry-template="experiences">
+                                <fieldset class="admin-entry-card">
+                                    <div class="admin-entry-card-heading"><strong data-entry-title>Pengalaman baru</strong><button class="button button-danger" type="button" data-remove-entry>Hapus</button></div>
+                                    <div class="admin-entry-fields admin-form-grid">
+                                        <label>Nama organisasi<input name="experiences[__INDEX__][organization]" maxlength="255" placeholder="Nama organisasi" required></label>
+                                        <label>Peran / kegiatan<input name="experiences[__INDEX__][title]" maxlength="255" placeholder="Contoh: Anggota, Sekretaris" required></label>
+                                        <label>Periode<input name="experiences[__INDEX__][period]" maxlength="255" placeholder="2024 - 2025"></label>
+                                        <label class="admin-entry-wide">Deskripsi<textarea name="experiences[__INDEX__][description]" rows="3" maxlength="5000" placeholder="Ceritakan tanggung jawab atau kegiatan utama"></textarea></label>
+                                    </div>
+                                </fieldset>
+                            </template>
+                        </section>
+                        <section class="admin-content-group" aria-labelledby="achievements-heading">
+                            <header class="admin-content-heading"><div><h2 id="achievements-heading">Prestasi</h2><p>Tambahkan nama prestasi beserta penyelenggara dan tahunnya.</p></div><button class="button button-quiet" type="button" data-add-entry="achievements">+ Tambah prestasi</button></header>
+                            <div class="admin-entry-list" data-entry-list="achievements">
+                                @foreach($contentEntries['achievements'] as $index => $item)
+                                    <fieldset class="admin-entry-card">
+                                        <div class="admin-entry-card-heading"><strong data-entry-title>Prestasi {{ $loop->iteration }}</strong><button class="button button-danger" type="button" data-remove-entry>Hapus</button></div>
+                                        <div class="admin-entry-fields admin-form-grid">
+                                            <label>Nama prestasi<input name="achievements[{{ $index }}][title]" value="{{ data_get($item, 'title') }}" maxlength="255" placeholder="Nama penghargaan atau prestasi" required></label>
+                                            <label>Penyelenggara<input name="achievements[{{ $index }}][issuer]" value="{{ data_get($item, 'issuer') }}" maxlength="255" placeholder="Nama penyelenggara"></label>
+                                            <label>Tahun / periode<input name="achievements[{{ $index }}][period]" value="{{ data_get($item, 'period') }}" maxlength="255" placeholder="2025"></label>
+                                        </div>
+                                    </fieldset>
+                                @endforeach
+                            </div>
+                            <template data-entry-template="achievements">
+                                <fieldset class="admin-entry-card">
+                                    <div class="admin-entry-card-heading"><strong data-entry-title>Prestasi baru</strong><button class="button button-danger" type="button" data-remove-entry>Hapus</button></div>
+                                    <div class="admin-entry-fields admin-form-grid">
+                                        <label>Nama prestasi<input name="achievements[__INDEX__][title]" maxlength="255" placeholder="Nama penghargaan atau prestasi" required></label>
+                                        <label>Penyelenggara<input name="achievements[__INDEX__][issuer]" maxlength="255" placeholder="Nama penyelenggara"></label>
+                                        <label>Tahun / periode<input name="achievements[__INDEX__][period]" maxlength="255" placeholder="2025"></label>
+                                    </div>
+                                </fieldset>
+                            </template>
+                        </section>
                         <div class="admin-form-footer"><button class="button button-primary" type="submit">Simpan pendidikan & konten</button></div>
                     </form>
                 </section>
@@ -116,30 +228,54 @@
                 </section>
             @elseif($page === 'projects')
                 <section class="admin-section">
-                    <div class="admin-section-heading"><div><p class="eyebrow">Portofolio</p><h1>{{ $editingProject ? 'Ubah proyek' : 'Proyek' }}</h1><p>Proyek yang disimpan akan langsung tersedia pada bagian portofolio beranda.</p></div></div>
-                    <form class="admin-card admin-form-grid" method="POST" action="{{ route('admin.projects.save') }}" enctype="multipart/form-data">
-                        @csrf
-                        @if($editingProject)<input type="hidden" name="project_id" value="{{ $editingProject->id }}">@endif
-                        <label>Nama proyek<input name="title" value="{{ old('title', $editingProject?->title) }}" required></label>
-                        <label>Urutan tampil<input type="number" name="sort_order" min="0" value="{{ old('sort_order', $editingProject?->sort_order ?? $projects->count()) }}" required></label>
-                        <label class="full-field">Deskripsi<textarea name="description" rows="3">{{ old('description', $editingProject?->description) }}</textarea></label>
-                        <label>Link demo<input type="url" name="demo_url" value="{{ old('demo_url', $editingProject?->demo_url) }}" placeholder="https://"></label>
-                        <label>Link GitHub<input type="url" name="github_url" value="{{ old('github_url', $editingProject?->github_url) }}" placeholder="https://"></label>
-                        <label class="full-field">Teknologi<input name="tech_stack" value="{{ old('tech_stack', $editingProject?->techStacks->pluck('name')->implode(', ')) }}" placeholder="Laravel, PHP, MySQL"><small>Pisahkan dengan koma.</small></label>
-                        <label>Gambar proyek<input type="file" name="image" accept="image/jpeg,image/png,image/webp"><small>JPG, PNG, atau WebP, maks. 5 MB.</small></label>
-                        <label class="checkbox-field"><input type="checkbox" name="is_featured" value="1" @checked(old('is_featured', $editingProject?->is_featured ?? false))> Tandai sebagai proyek unggulan</label>
-                        <div class="admin-form-footer">
-                            <button class="button button-primary" type="submit">{{ $editingProject ? 'Simpan perubahan' : 'Tambah proyek' }}</button>
-                            @if($editingProject)<a class="button button-quiet" href="{{ route('admin.projects') }}">Batal mengubah</a>@endif
+                    <div class="admin-section-heading admin-projects-heading">
+                        <div><p class="eyebrow">Portofolio</p><h1>Proyek</h1><p>Proyek yang disimpan akan langsung tersedia pada bagian portofolio beranda.</p></div>
+                        <button class="button button-primary" type="button" data-add-project>+ Tambah Proyek</button>
+                    </div>
+                    <dialog class="admin-project-dialog" id="adminProjectDialog" aria-labelledby="adminProjectDialogTitle" data-open-on-load="{{ $editingProject || $errors->any() ? 'true' : 'false' }}">
+                        <div class="admin-project-dialog-heading">
+                            <div><p class="eyebrow">Kelola portofolio</p><h2 id="adminProjectDialogTitle">{{ $editingProject || old('project_id') ? 'Ubah Proyek' : 'Tambah Proyek' }}</h2></div>
+                            <button class="button button-quiet" type="button" data-close-project aria-label="Tutup formulir proyek">Tutup</button>
                         </div>
-                    </form>
+                        <form class="admin-card admin-form-grid admin-project-form" id="adminProjectForm" method="POST" action="{{ route('admin.projects.save') }}" enctype="multipart/form-data" data-create-sort-order="{{ $projects->count() }}">
+                            @csrf
+                            <input type="hidden" name="project_id" id="projectId" value="{{ old('project_id', $editingProject?->id) }}">
+                            <label>Nama proyek<input name="title" id="projectTitle" value="{{ old('title', $editingProject?->title) }}" required maxlength="255"></label>
+                            <label>Urutan tampil<input type="number" name="sort_order" id="projectSortOrder" min="0" max="65535" value="{{ old('sort_order', $editingProject?->sort_order ?? $projects->count()) }}" required></label>
+                            <label class="full-field">Deskripsi<textarea name="description" id="projectDescription" rows="3" maxlength="10000">{{ old('description', $editingProject?->description) }}</textarea></label>
+                            <label>Link demo<input type="url" name="demo_url" id="projectDemoUrl" value="{{ old('demo_url', $editingProject?->demo_url) }}" placeholder="https://"></label>
+                            <label>Link GitHub<input type="url" name="github_url" id="projectGithubUrl" value="{{ old('github_url', $editingProject?->github_url) }}" placeholder="https://"></label>
+                            <label class="full-field">Teknologi<input name="tech_stack" id="projectTechStack" value="{{ old('tech_stack', $editingProject?->techStacks->pluck('name')->implode(', ')) }}" placeholder="Laravel, PHP, MySQL"><small>Pisahkan dengan koma.</small></label>
+                            <div class="admin-project-image-preview" id="projectImagePreview" @if(!$editingProject?->image) hidden @endif><img id="projectCurrentImage" src="{{ $editingProject?->image ? asset($editingProject->image) : '' }}" alt=""><span>Gambar saat ini</span></div>
+                            <label>Gambar proyek<input type="file" name="image" id="projectImage" accept="image/jpeg,image/png,image/webp"><small>JPG, PNG, atau WebP, maks. 5 MB. Kosongkan jika gambar saat ini ingin dipertahankan.</small></label>
+                            <label class="checkbox-field"><input type="checkbox" name="is_featured" id="projectFeatured" value="1" @checked(old('is_featured', $editingProject?->is_featured ?? false))> Tandai sebagai proyek unggulan</label>
+                            <div class="admin-form-footer">
+                                <button class="button button-primary" type="submit" id="projectSubmitButton">{{ $editingProject || old('project_id') ? 'Simpan perubahan' : 'Tambah proyek' }}</button>
+                                <button class="button button-quiet" type="button" data-close-project>Batal</button>
+                            </div>
+                        </form>
+                    </dialog>
                     <div class="admin-project-list">
                         @foreach($projects as $project)
                             <article class="admin-project-row">
                                 @if($project->image)<img src="{{ asset($project->image) }}" alt="" loading="lazy">@else<div class="admin-project-placeholder">N</div>@endif
                                 <div class="admin-project-info"><strong>{{ $project->title }}</strong><span>Urutan {{ $project->sort_order }}@if($project->is_featured) · Unggulan @endif</span><small>{{ $project->techStacks->pluck('name')->implode(' · ') }}</small></div>
                                 <div class="admin-row-actions">
-                                    <a class="button button-quiet" href="{{ route('admin.projects', ['project' => $project->id]) }}">Ubah</a>
+                                    <button
+                                        class="button button-quiet"
+                                        type="button"
+                                        data-edit-project
+                                        data-project-id="{{ $project->id }}"
+                                        data-project-title="{{ $project->title }}"
+                                        data-project-description="{{ $project->description }}"
+                                        data-project-demo-url="{{ $project->demo_url }}"
+                                        data-project-github-url="{{ $project->github_url }}"
+                                        data-project-tech-stack="{{ $project->techStacks->pluck('name')->implode(', ') }}"
+                                        data-project-sort-order="{{ $project->sort_order }}"
+                                        data-project-featured="{{ $project->is_featured ? '1' : '0' }}"
+                                        data-project-image="{{ $project->image ? asset($project->image) : '' }}"
+                                        aria-label="Ubah proyek {{ $project->title }}"
+                                    >Ubah</button>
                                     <form method="POST" action="{{ route('admin.projects.delete', $project) }}" onsubmit="return confirm('Hapus proyek {{ addslashes($project->title) }}?')">
                                         @csrf @method('DELETE')
                                         <button class="button button-danger" type="submit">Hapus</button>

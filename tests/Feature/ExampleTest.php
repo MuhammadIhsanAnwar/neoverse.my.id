@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -29,10 +30,27 @@ class ExampleTest extends TestCase
         $response->assertStatus(200);
     }
 
+    public function test_homepage_copyright_uses_the_current_year(): void
+    {
+        Carbon::setTestNow('2030-01-01 00:00:00');
+
+        try {
+            $this->get('/')
+                ->assertOk()
+                ->assertSee('&copy; 2030 Muhammad Ihsan Anwar 251402044 Copyright All Right Reserved.', false);
+        } finally {
+            Carbon::setTestNow();
+        }
+    }
+
     public function test_homepage_displays_six_games_and_database_contact_details(): void
     {
         $this->get('/')
             ->assertOk()
+            ->assertDontSee('PORTOFOLIO ·')
+            ->assertSee('Medan, Sumatera Utara, Indonesia')
+            ->assertSee('🐦 Flappy Bird')
+            ->assertSee('id="flappyBird" aria-hidden="true">🐦</span>', false)
             ->assertSee('Flappy Bird')
             ->assertSee('Click Speed')
             ->assertSee('Tap the Ball')
@@ -45,6 +63,10 @@ class ExampleTest extends TestCase
             ->assertSee('https://github.com/MuhammadIhsanAnwar')
             ->assertSee('js/portfolio-games.js')
             ->assertSee('homeLoader', false)
+            ->assertSee('home-loader-logo', false)
+            ->assertSee('connection-meter', false)
+            ->assertSee('connectionValue', false)
+            ->assertSee('connectionFill', false)
             ->assertSee('js/home-loader.js')
             ->assertSee('data-page-transition', false);
     }
@@ -179,12 +201,41 @@ class ExampleTest extends TestCase
             ->assertSee('<a class="brand" href="'.route('home').'" data-page-transition>', false);
         $this->get('/admin/profile')->assertOk()->assertSee('Simpan profil')->assertSee('name="name"', false);
         $this->get('/admin/content')->assertOk()
-            ->assertSee('name="education_text"', false)
+            ->assertSee('name="education[0][level]"', false)
+            ->assertSee('name="skills[0][name]"', false)
+            ->assertSee('name="experiences[0][organization]"', false)
+            ->assertSee('name="achievements[0][title]"', false)
+            ->assertSee('data-add-entry="education"', false)
+            ->assertSee('js/admin-content.js', false)
+            ->assertDontSee('name="education_text"', false)
             ->assertDontSee('name="contact[email]"', false);
         $this->get('/admin/contact')->assertOk()
             ->assertSee('name="contact[email]"', false)
-            ->assertDontSee('name="education_text"', false);
-        $this->get('/admin/projects')->assertOk()->assertSee('Tambah proyek')->assertSee('admin-project-list');
+            ->assertDontSee('name="education[0][level]"', false);
+        $this->get('/admin/projects')->assertOk()
+            ->assertSee('Tambah proyek')
+            ->assertSee('data-add-project', false)
+            ->assertSee('data-edit-project', false)
+            ->assertSee('js/admin-projects.js', false)
+            ->assertSee('<dialog', false)
+            ->assertSee('data-open-on-load="false"', false)
+            ->assertSee('admin-project-list');
+        $this->get('/admin/projects?project=1')->assertOk()
+            ->assertSee('data-open-on-load="true"', false)
+            ->assertSee('Ubah Proyek');
+    }
+
+    public function test_content_editor_requires_the_core_fields_for_a_partial_entry(): void
+    {
+        $this->withSession(['portfolio_admin_authenticated' => true])
+            ->put('/admin/content', [
+                'education' => [
+                    ['level' => 'S1', 'institution' => '', 'period' => '2025 - sekarang'],
+                ],
+            ])
+            ->assertSessionHasErrors('education.0.institution');
+
+        $this->assertDatabaseCount('education', 2);
     }
 
     public function test_admin_can_update_homepage_profile_content_and_project_uploads(): void
@@ -204,10 +255,22 @@ class ExampleTest extends TestCase
         ])->assertRedirect();
 
         $this->put('/admin/content', [
-            'education_text' => 'S1 | Universitas Sumatera Utara | 2025 - sekarang',
-            'skills_text' => "Laravel\nPHP\nMySQL",
-            'experiences_text' => "Neoverse | Developer | 2026 - sekarang | Membangun aplikasi\nNeoverse | UI Designer | 2025 | Merancang antarmuka\nBEM USU | Anggota | 2024 | Mengelola kegiatan",
-            'achievements_text' => 'Juara | Kampus | 2026',
+            'education' => [
+                ['level' => 'S1', 'institution' => 'Universitas Sumatera Utara', 'period' => '2025 - sekarang'],
+            ],
+            'skills' => [
+                ['name' => 'Laravel'],
+                ['name' => 'PHP'],
+                ['name' => 'MySQL'],
+            ],
+            'experiences' => [
+                ['organization' => 'Neoverse', 'title' => 'Developer', 'period' => '2026 - sekarang', 'description' => 'Membangun aplikasi'],
+                ['organization' => 'Neoverse', 'title' => 'UI Designer', 'period' => '2025', 'description' => 'Merancang antarmuka'],
+                ['organization' => 'BEM USU', 'title' => 'Anggota', 'period' => '2024', 'description' => 'Mengelola kegiatan'],
+            ],
+            'achievements' => [
+                ['title' => 'Juara', 'issuer' => 'Kampus', 'period' => '2026'],
+            ],
         ])->assertRedirect();
 
         $this->put('/admin/contact', [
@@ -239,7 +302,10 @@ class ExampleTest extends TestCase
             'description' => 'Membangun aplikasi',
         ]);
         $this->assertDatabaseHas('experiences', ['organization' => 'Neoverse', 'title' => 'UI Designer']);
-        $this->get('/admin/content')->assertOk()->assertSee('Neoverse | Developer | 2026 - sekarang | Membangun aplikasi');
+        $this->get('/admin/content')->assertOk()
+            ->assertSee('value="Neoverse"', false)
+            ->assertSee('value="Developer"', false)
+            ->assertSee('value="Laravel"', false);
         $this->assertDatabaseHas('achievements', ['title' => 'Juara']);
         $this->assertDatabaseHas('contacts', ['email' => 'ihsan@example.com']);
         $homepage = $this->get('/')->assertOk()

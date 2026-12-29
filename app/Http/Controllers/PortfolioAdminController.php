@@ -105,40 +105,55 @@ class PortfolioAdminController extends Controller
         $this->authorizeAdmin($request);
 
         $data = $request->validate([
-            'education_text' => ['nullable', 'string', 'max:20000'],
-            'skills_text' => ['nullable', 'string', 'max:10000'],
-            'experiences_text' => ['nullable', 'string', 'max:20000'],
-            'achievements_text' => ['nullable', 'string', 'max:20000'],
+            'education' => ['nullable', 'array', 'max:100'],
+            'education.*' => ['array'],
+            'education.*.level' => ['nullable', 'string', 'max:255'],
+            'education.*.institution' => ['nullable', 'string', 'max:255'],
+            'education.*.period' => ['nullable', 'string', 'max:255'],
+            'skills' => ['nullable', 'array', 'max:100'],
+            'skills.*' => ['array'],
+            'skills.*.name' => ['nullable', 'string', 'max:255'],
+            'experiences' => ['nullable', 'array', 'max:100'],
+            'experiences.*' => ['array'],
+            'experiences.*.organization' => ['nullable', 'string', 'max:255'],
+            'experiences.*.title' => ['nullable', 'string', 'max:255'],
+            'experiences.*.period' => ['nullable', 'string', 'max:255'],
+            'experiences.*.description' => ['nullable', 'string', 'max:5000'],
+            'achievements' => ['nullable', 'array', 'max:100'],
+            'achievements.*' => ['array'],
+            'achievements.*.title' => ['nullable', 'string', 'max:255'],
+            'achievements.*.issuer' => ['nullable', 'string', 'max:255'],
+            'achievements.*.period' => ['nullable', 'string', 'max:255'],
         ]);
 
-        $education = $this->parseRows($data['education_text'] ?? '', 2, 3, 'education_text');
-        $skills = array_values(array_filter(array_map('trim', preg_split('/\R/', $data['skills_text'] ?? '') ?: [])));
-        $experiences = $this->parseRows($data['experiences_text'] ?? '', 2, 4, 'experiences_text');
-        $achievements = $this->parseRows($data['achievements_text'] ?? '', 1, 3, 'achievements_text');
+        $education = $this->normalizeContentRows($data['education'] ?? [], ['level', 'institution', 'period'], ['level', 'institution'], 'education');
+        $skills = $this->normalizeContentRows($data['skills'] ?? [], ['name'], ['name'], 'skills');
+        $experiences = $this->normalizeContentRows($data['experiences'] ?? [], ['organization', 'title', 'period', 'description'], ['organization', 'title'], 'experiences');
+        $achievements = $this->normalizeContentRows($data['achievements'] ?? [], ['title', 'issuer', 'period'], ['title'], 'achievements');
         $profile = Profile::firstOrFail();
         DB::transaction(function () use ($profile, $education, $skills, $experiences, $achievements): void {
             $profile->education()->delete();
             foreach ($education as $index => $row) {
                 $profile->education()->create([
-                    'level' => $row[0],
-                    'institution' => $row[1],
-                    'period' => $row[2] ?? null,
+                    'level' => $row['level'],
+                    'institution' => $row['institution'],
+                    'period' => $row['period'] ?: null,
                     'sort_order' => $index,
                 ]);
             }
 
             $profile->skills()->delete();
             foreach ($skills as $index => $skill) {
-                $profile->skills()->create(['name' => $skill, 'sort_order' => $index]);
+                $profile->skills()->create(['name' => $skill['name'], 'sort_order' => $index]);
             }
 
             $profile->experiences()->delete();
             foreach ($experiences as $index => $row) {
                 $profile->experiences()->create([
-                    'organization' => $row[0],
-                    'title' => $row[1],
-                    'period' => $row[2] ?? null,
-                    'description' => $row[3] ?? null,
+                    'organization' => $row['organization'],
+                    'title' => $row['title'],
+                    'period' => $row['period'] ?: null,
+                    'description' => $row['description'] ?: null,
                     'sort_order' => $index,
                 ]);
             }
@@ -146,9 +161,9 @@ class PortfolioAdminController extends Controller
             $profile->achievements()->delete();
             foreach ($achievements as $index => $row) {
                 $profile->achievements()->create([
-                    'title' => $row[0],
-                    'issuer' => $row[1] ?? null,
-                    'period' => $row[2] ?? null,
+                    'title' => $row['title'],
+                    'issuer' => $row['issuer'] ?: null,
+                    'period' => $row['period'] ?: null,
                     'sort_order' => $index,
                 ]);
             }
@@ -285,27 +300,36 @@ class PortfolioAdminController extends Controller
     }
 
     /**
-     * @return array<int, array<int, string>>
+     * @param  array<int|string, array<string, mixed>>  $rows
+     * @param  list<string>  $fields
+     * @param  list<string>  $requiredFields
+     * @return list<array<string, string>>
      */
-    private function parseRows(string $text, int $minimumColumns, int $maximumColumns, string $field): array
+    private function normalizeContentRows(array $rows, array $fields, array $requiredFields, string $field): array
     {
-        $rows = [];
-        foreach (preg_split('/\R/', $text) ?: [] as $line) {
-            if (trim($line) === '') {
+        $normalized = [];
+        foreach ($rows as $index => $row) {
+            $values = [];
+            foreach ($fields as $name) {
+                $values[$name] = trim((string) ($row[$name] ?? ''));
+            }
+
+            if (array_filter($values, fn (string $value): bool => $value !== '') === []) {
                 continue;
             }
 
-            $parts = array_map('trim', explode('|', $line, $maximumColumns));
-            if (count($parts) < $minimumColumns || in_array('', array_slice($parts, 0, $minimumColumns), true)) {
-                throw ValidationException::withMessages([
-                    $field => 'Setiap baris harus berisi minimal '.$minimumColumns.' kolom dipisahkan dengan tanda |.',
-                ]);
+            foreach ($requiredFields as $requiredField) {
+                if ($values[$requiredField] === '') {
+                    throw ValidationException::withMessages([
+                        "{$field}.{$index}.{$requiredField}" => 'Kolom ini wajib diisi jika item digunakan.',
+                    ]);
+                }
             }
 
-            $rows[] = $parts;
+            $normalized[] = $values;
         }
 
-        return $rows;
+        return $normalized;
     }
 
     /**

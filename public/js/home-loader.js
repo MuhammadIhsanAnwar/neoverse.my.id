@@ -9,7 +9,7 @@
     }
 
     const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-    const minimumVisibleMs = 1500;
+    const minimumVisibleMs = 2500;
     let startedAt = performance.now();
     let finished = false;
 

@@ -50,7 +50,7 @@
         <div class="hero-glow hero-glow-two"></div>
         <div class="hero-inner home-hero-inner">
             <div class="hero-copy reveal">
-                <p class="eyebrow hero-eyebrow"><span class="status-dot"></span> PORTOFOLIO · {{ $profile->location }}</p>
+                <p class="eyebrow hero-eyebrow"><span class="status-dot"></span> {{ $profile->location }}</p>
                 <h1>Halo, saya<br><span>{{ $profile->name }}</span></h1>
                 <p class="role">{{ $profile->job }}</p>
                 <p class="bio">{{ $profile->bio }}</p>
@@ -190,9 +190,9 @@
         </div>
         <div class="games-grid">
             <article class="mini-game-card reveal">
-                <header class="mini-game-heading"><h3>🚀 Flappy Bird</h3><p>Terbang melewati rintangan.</p></header>
+                <header class="mini-game-heading"><h3>🐦 Flappy Bird</h3><p>Terbang melewati rintangan.</p></header>
                 <div class="mini-game-board flappy-board" id="flappyGame" role="button" tabindex="0" aria-label="Area permainan Flappy Bird, klik atau tekan spasi untuk terbang">
-                    <span class="flappy-bird" id="flappyBird" aria-hidden="true">🚀</span>
+                    <span class="flappy-bird" id="flappyBird" aria-hidden="true">🐦</span>
                     <span class="game-hint" id="flappyMessage">Tekan Mainkan, lalu klik area ini untuk terbang.</span>
                 </div>
                 <div class="mini-game-controls"><button class="button button-primary" type="button" id="flappyStart">Mainkan</button><span>Skor <strong id="flappyScore">0</strong></span></div>
@@ -315,7 +315,7 @@
 </main>
 <footer class="site-footer">
     <a class="brand" href="{{ route('home') }}"><img class="brand-logo" src="{{ asset('storage/logo/Neoverse%20No%20Bg.png') }}" alt="Neoverse"></a>
-    <p>&copy; {{ date('Y') }} {{ $profile->name }}. Dibuat dengan rasa ingin tahu.</p>
+    <p>&copy; {{ now()->year }} {{ $profile->name }} Copyright All Right Reserved.</p>
     <a href="#home">Kembali ke atas ↑</a>
 </footer>
 <script>
