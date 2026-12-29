@@ -135,8 +135,8 @@ class PortfolioAdminController extends Controller
             $profile->experiences()->delete();
             foreach ($experiences as $index => $row) {
                 $profile->experiences()->create([
-                    'title' => $row[0],
-                    'organization' => $row[1],
+                    'organization' => $row[0],
+                    'title' => $row[1],
                     'period' => $row[2] ?? null,
                     'description' => $row[3] ?? null,
                     'sort_order' => $index,

@@ -1,6 +1,8 @@
 # Neoverse
 
 Portofolio pribadi berbasis Laravel. Konten beranda, CV, daftar proyek, dan informasi kontak dibaca dari database. Beranda juga menyediakan enam mini games interaktif.
+Tipografi situs memakai Exo 2 dengan judul miring untuk mendekati gaya futuristik logo Neoverse.
+Semua halaman menggunakan favicon dari `public/favicon.png`.
 
 ## Halaman
 
@@ -35,8 +37,8 @@ Jangan gunakan `migrate:fresh` pada database hosting karena perintah itu menghap
 Setelah login di `/admin`, pilih halaman konten untuk mengelola pendidikan, keahlian, pengalaman, dan prestasi. Teks pendidikan, pengalaman, dan prestasi menerima satu entri per baris dengan kolom dipisahkan `|`:
 
 - Pendidikan: `jenjang | institusi | periode`
-- Pengalaman: `jabatan | organisasi | periode | deskripsi`
+- Pengalaman: `organisasi | kegiatan/peran | periode | deskripsi`
 - Prestasi: `nama prestasi | penyelenggara | tahun`
 - Keahlian: satu nama keahlian per baris
 
-Informasi kontak dikelola di halaman Kontak. Perubahan disimpan ke tabel relasional dan ditampilkan pada beranda/CV. Beranda menampilkan loader dengan kecepatan jaringan yang dilaporkan browser atau estimasi dari waktu transfer aset situs.
+Informasi kontak dikelola di halaman Kontak. Pengalaman pada beranda dikelompokkan berdasarkan nama organisasi, dengan kegiatan/peran ditampilkan di bawahnya. Perubahan disimpan ke tabel relasional dan ditampilkan pada beranda/CV. Beranda menampilkan loader dengan kecepatan jaringan yang dilaporkan browser atau estimasi dari waktu transfer aset situs.

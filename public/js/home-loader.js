@@ -9,7 +9,8 @@
     }
 
     const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-    const startedAt = performance.now();
+    const minimumVisibleMs = 1500;
+    let startedAt = performance.now();
     let finished = false;
 
     const setMeter = (speed, label, detail) => {
@@ -90,8 +91,21 @@
             document.documentElement.classList.remove('has-home-loader');
             document.documentElement.classList.add('home-loaded');
             loader.setAttribute('aria-hidden', 'true');
-        }, Math.max(0, 650 - (performance.now() - startedAt)));
+        }, Math.max(0, minimumVisibleMs - (performance.now() - startedAt)));
     };
+
+    window.addEventListener('pageshow', (event) => {
+        if (!event.persisted) {
+            return;
+        }
+
+        finished = false;
+        startedAt = performance.now();
+        document.documentElement.classList.remove('home-loaded');
+        document.documentElement.classList.add('has-home-loader');
+        loader.removeAttribute('aria-hidden');
+        finishLoading();
+    });
 
     updateMeter();
     if (connection && typeof connection.addEventListener === 'function') {

@@ -4,15 +4,16 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#061b4c">
+    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}?v={{ filemtime(public_path('favicon.png')) }}">
     <title>{{ $profile->name ?? 'Neoverse' }} — Portofolio</title>
     <meta name="description" content="{{ $profile->bio ?? 'Portofolio dan profil profesional.' }}">
     <script>document.documentElement.classList.add('has-home-loader', 'page-transitions');</script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/portfolio.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,600;1,700;1,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('css/portfolio.css') }}?v={{ filemtime(public_path('css/portfolio.css')) }}">
     <script src="{{ asset('js/portfolio-games.js') }}" defer></script>
-    <script src="{{ asset('js/home-loader.js') }}" defer></script>
+    <script src="{{ asset('js/home-loader.js') }}?v={{ filemtime(public_path('js/home-loader.js')) }}" defer></script>
     <script src="{{ asset('js/page-transitions.js') }}" defer></script>
 </head>
 <body class="home-page">
@@ -117,10 +118,15 @@
         <div class="journey-grid">
             <article class="journey-panel reveal">
                 <h3>Pengalaman organisasi</h3>
-                @forelse($profile->experiences as $item)
-                    <div class="journey-item">
-                        <span class="journey-line"></span>
-                        <div><small>{{ $item->period }}</small><h4>{{ $item->title }}</h4><p>{{ $item->organization }}</p>@if($item->description)<p class="journey-description">{{ $item->description }}</p>@endif</div>
+                @forelse($profile->experiences->groupBy('organization') as $organization => $items)
+                    <div class="journey-organization">
+                        <h4 class="journey-organization-title">{{ $organization ?: 'Organisasi lain' }}</h4>
+                        @foreach($items as $item)
+                            <div class="journey-item">
+                                <span class="journey-line"></span>
+                                <div><small>{{ $item->period }}</small><h5>{{ $item->title }}</h5>@if($item->description)<p class="journey-description">{{ $item->description }}</p>@endif</div>
+                            </div>
+                        @endforeach
                     </div>
                 @empty
                     <p class="muted">Pengalaman akan segera diperbarui.</p>
@@ -165,8 +171,8 @@
                             @endforeach
                         </div>
                         <div class="project-links">
-                            @if($project->demo_url)<a href="{{ $project->demo_url }}" target="_blank" rel="noopener noreferrer">Demo <span>↗</span></a>@endif
-                            @if($project->github_url)<a href="{{ $project->github_url }}" target="_blank" rel="noopener noreferrer">Source <span>↗</span></a>@endif
+                            @if($project->demo_url)<a class="project-link-demo" href="{{ $project->demo_url }}" target="_blank" rel="noopener noreferrer">Demo <span>↗</span></a>@endif
+                            @if($project->github_url)<a class="project-link-source" href="{{ $project->github_url }}" target="_blank" rel="noopener noreferrer">Source <span>↗</span></a>@endif
                         </div>
                     </div>
                 </article>

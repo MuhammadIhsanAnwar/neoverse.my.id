@@ -49,21 +49,41 @@ class ExampleTest extends TestCase
             ->assertSee('data-page-transition', false);
     }
 
+    public function test_homepage_project_demo_and_source_links_are_prominent_actions(): void
+    {
+        DB::table('projects')->where('id', 1)->update([
+            'demo_url' => 'https://example.com/demo',
+            'github_url' => 'https://github.com/example/project',
+        ]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('project-link-demo', false)
+            ->assertSee('Demo')
+            ->assertSee('project-link-source', false)
+            ->assertSee('Source');
+    }
+
     public function test_cv_and_public_apis_are_available(): void
     {
         $this->get('/cv')
             ->assertOk()
+            ->assertSee('<nav class="nav site-nav">', false)
             ->assertSee('Beranda')
             ->assertSee('Tentang')
             ->assertSee('Pengalaman')
             ->assertSee('Proyek')
+            ->assertSee('Mini Games')
+            ->assertSee('Kontak')
             ->assertSee('CV')
             ->assertSee('Admin')
             ->assertSee('Unduh PNG')
             ->assertSee('Unduh JPG')
             ->assertSee('Unduh PDF')
             ->assertSee('js/cv-export.js')
-            ->assertSee(route('home').'#about');
+            ->assertSee(route('home').'#about')
+            ->assertSee(route('home').'#games')
+            ->assertSee(route('home').'#contact');
         $this->getJson('/api/profile')->assertOk()->assertJsonStructure(['name', 'email']);
         $this->getJson('/api/projects')->assertOk()->assertJsonStructure(['success', 'data']);
     }
@@ -73,10 +93,14 @@ class ExampleTest extends TestCase
         foreach (['/', '/cv', '/admin', '/artisan'] as $path) {
             $this->get($path)
                 ->assertOk()
-                ->assertSee('storage/logo/Neoverse%20No%20Bg.png');
+                ->assertSee('storage/logo/Neoverse%20No%20Bg.png')
+                ->assertSee('family=Exo+2', false)
+                ->assertSee('rel="icon" type="image/png"', false)
+                ->assertSee('favicon.png');
         }
 
         $this->assertFileExists(public_path('storage/logo/Neoverse No Bg.png'));
+        $this->assertFileExists(public_path('favicon.png'));
     }
 
     public function test_legacy_dump_is_imported_into_normalized_tables(): void
@@ -149,7 +173,10 @@ class ExampleTest extends TestCase
     {
         $this->withSession(['portfolio_admin_authenticated' => true]);
 
-        $this->get('/admin')->assertOk()->assertSee('Ringkasan')->assertSee('href="'.route('admin.profile').'"', false);
+        $this->get('/admin')->assertOk()
+            ->assertSee('Ringkasan')
+            ->assertSee('href="'.route('admin.profile').'"', false)
+            ->assertSee('<a class="brand" href="'.route('home').'" data-page-transition>', false);
         $this->get('/admin/profile')->assertOk()->assertSee('Simpan profil')->assertSee('name="name"', false);
         $this->get('/admin/content')->assertOk()
             ->assertSee('name="education_text"', false)
@@ -179,7 +206,7 @@ class ExampleTest extends TestCase
         $this->put('/admin/content', [
             'education_text' => 'S1 | Universitas Sumatera Utara | 2025 - sekarang',
             'skills_text' => "Laravel\nPHP\nMySQL",
-            'experiences_text' => 'Developer | Neoverse | 2026 - sekarang | Membangun aplikasi',
+            'experiences_text' => "Neoverse | Developer | 2026 - sekarang | Membangun aplikasi\nNeoverse | UI Designer | 2025 | Merancang antarmuka\nBEM USU | Anggota | 2024 | Mengelola kegiatan",
             'achievements_text' => 'Juara | Kampus | 2026',
         ])->assertRedirect();
 
@@ -205,9 +232,21 @@ class ExampleTest extends TestCase
         $this->assertDatabaseHas('profiles', ['name' => 'Muhammad Ihsan Anwar Updated']);
         $this->assertDatabaseCount('education', 1);
         $this->assertDatabaseCount('skills', 3);
-        $this->assertDatabaseHas('experiences', ['description' => 'Membangun aplikasi']);
+        $this->assertDatabaseCount('experiences', 3);
+        $this->assertDatabaseHas('experiences', [
+            'organization' => 'Neoverse',
+            'title' => 'Developer',
+            'description' => 'Membangun aplikasi',
+        ]);
+        $this->assertDatabaseHas('experiences', ['organization' => 'Neoverse', 'title' => 'UI Designer']);
+        $this->get('/admin/content')->assertOk()->assertSee('Neoverse | Developer | 2026 - sekarang | Membangun aplikasi');
         $this->assertDatabaseHas('achievements', ['title' => 'Juara']);
         $this->assertDatabaseHas('contacts', ['email' => 'ihsan@example.com']);
+        $homepage = $this->get('/')->assertOk()
+            ->assertSee('Developer')
+            ->assertSee('UI Designer')
+            ->assertSee('BEM USU');
+        $this->assertSame(1, substr_count($homepage->getContent(), '<h4 class="journey-organization-title">Neoverse</h4>'));
         $profileAvatar = DB::table('profiles')->value('avatar');
         $this->assertStringStartsWith('storage/uploads/profile-photos/', $profileAvatar);
         Storage::disk('public')->assertExists(Str::after($profileAvatar, 'storage/uploads/'));
