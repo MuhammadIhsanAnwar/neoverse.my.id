@@ -90,7 +90,7 @@ class PortfolioAdminController extends Controller
                 }
 
                 $oldPaths[] = $profile->{$imageField};
-                $data[$imageField] = 'storage/uploads/'.$storedPath;
+                $data[$imageField] = 'storage/'.$storedPath;
             }
         }
 
@@ -285,7 +285,7 @@ class PortfolioAdminController extends Controller
                 throw new \RuntimeException('Gagal menyimpan foto proyek ke public/storage.');
             }
 
-            $attributes['image'] = 'storage/uploads/'.$storedPath;
+            $attributes['image'] = 'storage/'.$storedPath;
         }
 
         DB::transaction(function () use ($project, $attributes, $data): void {
@@ -439,8 +439,20 @@ class PortfolioAdminController extends Controller
     private function deleteUploadedFiles(array $paths): void
     {
         foreach ($paths as $path) {
-            if (is_string($path) && str_starts_with($path, 'storage/uploads/')) {
-                Storage::disk('public')->delete(substr($path, strlen('storage/uploads/')));
+            if (! \is_string($path)) {
+                continue;
+            }
+
+            $relativePath = match (true) {
+                str_starts_with($path, 'storage/profile-photos/') => substr($path, \strlen('storage/')),
+                str_starts_with($path, 'storage/project-photos/') => substr($path, \strlen('storage/')),
+                str_starts_with($path, 'storage/uploads/profile-photos/') => substr($path, \strlen('storage/uploads/')),
+                str_starts_with($path, 'storage/uploads/project-photos/') => substr($path, \strlen('storage/uploads/')),
+                default => null,
+            };
+
+            if ($relativePath !== null) {
+                Storage::disk('public')->delete($relativePath);
             }
         }
     }

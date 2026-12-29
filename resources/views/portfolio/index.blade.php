@@ -66,7 +66,7 @@
                 <div class="hero-orbit orbit-one"></div>
                 <div class="hero-orbit orbit-two"></div>
                 <div class="hero-photo">
-                    <img src="{{ asset($profile->avatar ?? 'storage/portfolio/fotoprofil.png') }}" alt="Foto {{ $profile->name }}">
+                    <img src="{{ asset($profile->avatar ?? 'storage/profile-photos/fotoprofil.png') }}" alt="Foto {{ $profile->name }}">
                 </div>
                 <div class="float-card float-card-top"><span class="float-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 2.8 6.7L22 12l-7.2 3.3L12 22l-2.8-6.7L2 12l7.2-3.3L12 2Z" fill="currentColor" stroke="none"/></svg></span><div><strong>Web developer</strong><small>Building useful things</small></div></div>
                 <div class="float-card float-card-bottom"><span class="float-icon code-icon">&lt;/&gt;</span><div><strong>Always learning</strong><small>Curiosity in progress</small></div></div>

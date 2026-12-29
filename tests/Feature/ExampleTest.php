@@ -142,7 +142,7 @@ class ExampleTest extends TestCase
         $this->assertDatabaseHas('profiles', [
             'name' => 'Muhammad Ihsan Anwar 251402044',
             'email' => 'muhammadihsananwar3@gmail.com',
-            'avatar' => 'storage/portfolio/foto1_1770641416.png',
+            'avatar' => 'storage/profile-photos/foto1_1770641416.png',
         ]);
         $this->assertDatabaseCount('education', 2);
         $this->assertDatabaseCount('skills', 13);
@@ -170,17 +170,17 @@ class ExampleTest extends TestCase
         ]);
     }
 
-    public function test_public_uploads_are_written_under_public_storage(): void
+    public function test_public_uploads_are_written_to_dedicated_photo_directories(): void
     {
-        $relativePath = 'verification-'.Str::uuid().'.txt';
+        $relativePath = 'project-photos/verification-'.Str::uuid().'.txt';
         $disk = Storage::disk('public');
 
-        $this->assertSame(public_path('storage/uploads'), config('filesystems.disks.public.root'));
+        $this->assertSame(public_path('storage'), config('filesystems.disks.public.root'));
 
         try {
             $disk->put($relativePath, 'stored publicly');
-            $this->assertFileExists(public_path('storage/uploads/'.$relativePath));
-            $this->assertSame(asset('storage/uploads/'.$relativePath), $disk->url($relativePath));
+            $this->assertFileExists(public_path('storage/'.$relativePath));
+            $this->assertSame(asset('storage/'.$relativePath), $disk->url($relativePath));
         } finally {
             $disk->delete($relativePath);
         }
@@ -198,6 +198,36 @@ class ExampleTest extends TestCase
         $this->assertDatabaseHas('profiles', ['id' => 1, 'avatar' => 'storage/portfolio/old-profile.png']);
         $this->assertDatabaseHas('profile_photos', ['id' => 1, 'path' => 'storage/portfolio/old-gallery.png']);
         $this->assertDatabaseHas('projects', ['id' => 1, 'image' => 'storage/portfolio/old-project.png']);
+
+        $disk = Storage::disk('public');
+        $disk->put('portfolio/old-profile.png', 'profile');
+        $disk->put('uploads/profile-photos/old-avatar.png', 'avatar');
+        $disk->put('portfolio/old-gallery.png', 'gallery');
+        $disk->put('uploads/project-photos/old-project.png', 'project');
+        DB::table('profiles')->where('id', 1)->update([
+            'photo' => 'storage/uploads/profile-photos/old-avatar.png',
+        ]);
+        DB::table('projects')->where('id', 1)->update([
+            'image' => 'storage/uploads/project-photos/old-project.png',
+        ]);
+
+        $mediaMigration = require base_path('database/migrations/2026_12_30_010300_move_portfolio_media_to_dedicated_folders.php');
+        $mediaMigration->up();
+
+        $this->assertDatabaseHas('profiles', ['id' => 1, 'avatar' => 'storage/profile-photos/old-profile.png']);
+        $this->assertDatabaseHas('profiles', ['id' => 1, 'photo' => 'storage/profile-photos/old-avatar.png']);
+        $this->assertDatabaseHas('profile_photos', ['id' => 1, 'path' => 'storage/profile-photos/old-gallery.png']);
+        $this->assertDatabaseHas('projects', ['id' => 1, 'image' => 'storage/project-photos/old-project.png']);
+        $disk->assertExists('profile-photos/old-profile.png');
+        $disk->assertExists('profile-photos/old-avatar.png');
+        $disk->assertExists('profile-photos/old-gallery.png');
+        $disk->assertExists('project-photos/old-project.png');
+        $disk->assertMissing('portfolio/old-profile.png');
+        $disk->assertMissing('uploads/profile-photos/old-avatar.png');
+        $disk->assertMissing('portfolio/old-gallery.png');
+        $disk->assertMissing('uploads/project-photos/old-project.png');
+        $this->assertDirectoryDoesNotExist(public_path('storage/portfolio'));
+        $this->assertDirectoryDoesNotExist(public_path('storage/uploads'));
     }
 
     public function test_admin_pin_protects_the_content_management_panel(): void
@@ -529,11 +559,11 @@ class ExampleTest extends TestCase
         $this->assertLessThan(strpos($homepageHtml, '<h5>UI Designer</h5>'), strpos($homepageHtml, '<h5>Developer</h5>'));
         $this->assertLessThan(strpos($homepageHtml, '<strong>Finalis</strong>'), strpos($homepageHtml, '<strong>Juara</strong>'));
         $profileAvatar = DB::table('profiles')->value('avatar');
-        $this->assertStringStartsWith('storage/uploads/profile-photos/', $profileAvatar);
-        Storage::disk('public')->assertExists(Str::after($profileAvatar, 'storage/uploads/'));
+        $this->assertStringStartsWith('storage/profile-photos/', $profileAvatar);
+        Storage::disk('public')->assertExists(Str::after($profileAvatar, 'storage/'));
         $projectImage = DB::table('projects')->where('title', 'Proyek admin')->value('image');
-        $this->assertStringStartsWith('storage/uploads/project-photos/', $projectImage);
-        Storage::disk('public')->assertExists(Str::after($projectImage, 'storage/uploads/'));
+        $this->assertStringStartsWith('storage/project-photos/', $projectImage);
+        Storage::disk('public')->assertExists(Str::after($projectImage, 'storage/'));
         $this->assertDatabaseHas('project_tech_stacks', ['name' => 'Laravel']);
 
         $projectId = DB::table('projects')->where('title', 'Proyek admin')->value('id');
@@ -550,7 +580,7 @@ class ExampleTest extends TestCase
         $this->delete('/admin/projects/'.$projectId)->assertRedirect();
         $this->assertDatabaseMissing('projects', ['id' => $projectId]);
         $this->assertDatabaseMissing('project_tech_stacks', ['project_id' => $projectId]);
-        Storage::disk('public')->assertMissing(Str::after($projectImage, 'storage/uploads/'));
+        Storage::disk('public')->assertMissing(Str::after($projectImage, 'storage/'));
     }
 
     public function test_artisan_console_requires_authentication_and_returns_laravel_output(): void

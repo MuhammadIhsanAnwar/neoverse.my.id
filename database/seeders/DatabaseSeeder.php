@@ -33,8 +33,8 @@ class DatabaseSeeder extends Seeder
             'location' => 'Kabupaten Asahan, Sumatera Utara',
             'bio' => 'Mahasiswa dan pengembang web yang tertarik pada teknologi, literasi digital, dan pengalaman pengguna yang modern.',
             'about' => 'Saya adalah pengembang web yang terbiasa membangun aplikasi responsif, aman, dan mudah digunakan. Saya menyukai Laravel, basis data terstruktur, dan pengembangan produk digital.',
-            'avatar' => 'storage/portfolio/fotoprofil.png',
-            'photo' => 'storage/portfolio/fotoprofil2.jpg',
+            'avatar' => 'storage/profile-photos/fotoprofil.png',
+            'photo' => 'storage/profile-photos/fotoprofil2.jpg',
         ]);
 
         foreach ([['S1', 'Universitas Sumatera Utara', '2023 - Sekarang'], ['SMA', 'SMA Negeri Asahan', 'Selesai']] as $index => [$level, $institution, $period]) {
@@ -62,11 +62,11 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $projects = [
-            ['KalKulator', 'Aplikasi kalkulator berbasis web', '', '', 'storage/portfolio/proyek2.png', ['HTML', 'CSS', 'JavaScript']],
-            ['Lapak Gaming', 'Marketplace top up game', '', '', 'storage/portfolio/proyek6.png', ['PHP', 'Bootstrap', 'MySQL']],
-            ['Visualisasi Rute Dijkstra', 'Visualisasi pencarian rute terpendek', '', '', 'storage/portfolio/foto_proyek_1780601530_6a21d2ba4b648.png', ['JavaScript', 'HTML', 'CSS']],
-            ['Urbanhype', 'Toko fashion modern', '', '', 'storage/portfolio/foto_proyek_1770641360.png', ['PHP', 'CSS', 'MySQL']],
-            ['Survei Kepuasan Masyarakat', 'Survei loket layanan publik', '', '', 'storage/portfolio/proyek1.png', ['PHP', 'JavaScript', 'MySQL']],
+            ['KalKulator', 'Aplikasi kalkulator berbasis web', '', '', 'storage/project-photos/proyek2.png', ['HTML', 'CSS', 'JavaScript']],
+            ['Lapak Gaming', 'Marketplace top up game', '', '', 'storage/project-photos/proyek6.png', ['PHP', 'Bootstrap', 'MySQL']],
+            ['Visualisasi Rute Dijkstra', 'Visualisasi pencarian rute terpendek', '', '', 'storage/project-photos/foto_proyek_1780601530_6a21d2ba4b648.png', ['JavaScript', 'HTML', 'CSS']],
+            ['Urbanhype', 'Toko fashion modern', '', '', 'storage/project-photos/foto_proyek_1770641360.png', ['PHP', 'CSS', 'MySQL']],
+            ['Survei Kepuasan Masyarakat', 'Survei loket layanan publik', '', '', 'storage/project-photos/proyek1.png', ['PHP', 'JavaScript', 'MySQL']],
         ];
 
         foreach ($projects as $index => [$title, $description, $demoUrl, $githubUrl, $image, $techStacks]) {

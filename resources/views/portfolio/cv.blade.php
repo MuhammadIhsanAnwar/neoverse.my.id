@@ -39,7 +39,7 @@
 </div>
 <main class="cv-shell" id="cvDocument">
     <aside class="cv-sidebar">
-        <img src="{{ asset($profile->avatar ?? 'storage/portfolio/fotoprofil.png') }}" alt="{{ $profile->name }}">
+        <img src="{{ asset($profile->avatar ?? 'storage/profile-photos/fotoprofil.png') }}" alt="{{ $profile->name }}">
         <h1>{{ $profile->name }}</h1>
         <p>{{ $profile->job }}</p>
         <div class="cv-contact">
