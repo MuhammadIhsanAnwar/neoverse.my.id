@@ -88,16 +88,26 @@ class ExampleTest extends TestCase
         $this->assertDatabaseHas('projects', ['id' => 1, 'image' => 'storage/portfolio/old-project.png']);
     }
 
-    public function test_artisan_console_requires_authentication_and_runs_about(): void
+    public function test_artisan_console_requires_authentication_and_returns_laravel_output(): void
     {
         $this->get('/artisan')->assertStatus(200);
         $this->postJson('/artisan/run', ['command' => 'about'])
             ->assertForbidden();
 
         $this->withSession(['artisan_console_authenticated' => true])
-            ->postJson('/artisan/run', ['command' => 'about'])
+            ->postJson('/artisan/run', ['command' => 'migrate'])
             ->assertOk()
             ->assertJson(['success' => true])
-            ->assertJsonStructure(['success', 'command', 'exit_code', 'output', 'error_output']);
+            ->assertJsonStructure(['success', 'command', 'exit_code', 'output', 'error_output'])
+            ->assertJsonPath('command', 'migrate')
+            ->assertJsonPath('exit_code', 0)
+            ->assertJsonPath('output', fn (string $output): bool => $output !== '');
+
+        $this->withSession(['artisan_console_authenticated' => true])
+            ->postJson('/artisan/run', ['command' => 'command-that-does-not-exist'])
+            ->assertStatus(422)
+            ->assertJsonPath('success', false)
+            ->assertJsonPath('exit_code', 1)
+            ->assertJsonPath('output', fn (string $output): bool => $output !== '');
     }
 }

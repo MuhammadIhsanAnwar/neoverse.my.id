@@ -67,11 +67,22 @@
                     },
                     body: JSON.stringify({command: command})
                 });
-                const data = await response.json();
+                const responseText = await response.text();
+                let data;
+                try {
+                    data = JSON.parse(responseText);
+                } catch {
+                    result.textContent = `$ php artisan ${command}\nHTTP ${response.status}: ${responseText || 'Server tidak mengirim output.'}`;
+                    return;
+                }
+
                 const sections = [`$ php artisan ${data.command || command}`];
                 if (data.output) sections.push(data.output);
                 if (data.error_output) sections.push(data.error_output);
                 if (data.error) sections.push(data.error);
+                if (!data.output && !data.error_output && !data.error) {
+                    sections.push(data.success ? 'Perintah selesai tanpa output teks.' : `Tidak ada output dari server (HTTP ${response.status}).`);
+                }
                 sections.push(`\nExit code: ${data.exit_code ?? 'tidak tersedia'}${data.success ? '' : ' (gagal)'}`);
                 result.textContent = sections.join('\n');
             } catch (error) {

@@ -4,8 +4,9 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\View\View;
-use Symfony\Component\Process\Process;
+use Symfony\Component\Console\Output\BufferedOutput;
 use Throwable;
 
 class ArtisanConsoleController extends Controller
@@ -60,54 +61,30 @@ class ArtisanConsoleController extends Controller
             return response()->json(['success' => false, 'error' => 'Perintah tidak boleh kosong.'], 422);
         }
 
-        $arguments = $this->parseCommandArguments($command);
-        $process = new Process(
-            array_merge([PHP_BINARY, base_path('artisan')], $arguments),
-            base_path(),
-            null,
-            null,
-            300
-        );
+        $outputBuffer = new BufferedOutput;
 
         try {
-            $process->run();
+            $exitCode = Artisan::call($command, [], $outputBuffer);
         } catch (Throwable $exception) {
+            $output = trim($outputBuffer->fetch());
+
             return response()->json([
                 'success' => false,
                 'command' => $command,
-                'exit_code' => null,
-                'output' => '',
-                'error_output' => $exception->getMessage(),
+                'exit_code' => 1,
+                'output' => $output !== '' ? $output : $exception->getMessage(),
+                'error_output' => '',
             ], 422);
         }
 
-        $output = trim($process->getOutput());
-        $errorOutput = trim($process->getErrorOutput());
+        $output = trim($outputBuffer->fetch());
 
         return response()->json([
-            'success' => $process->isSuccessful(),
+            'success' => $exitCode === 0,
             'command' => $command,
-            'exit_code' => $process->getExitCode(),
+            'exit_code' => $exitCode,
             'output' => $output,
-            'error_output' => $errorOutput,
-        ], $process->isSuccessful() ? 200 : 422);
-    }
-
-    /**
-     * @return array<int, string>
-     */
-    private function parseCommandArguments(string $command): array
-    {
-        preg_match_all('/"([^"\\\\]*(?:\\\\.[^"\\\\]*)*)"|\'([^\'\\\\]*(?:\\\\.[^\'\\\\]*)*)\'|\\S+/', $command, $matches, PREG_SET_ORDER);
-
-        $arguments = [];
-        foreach ($matches as $match) {
-            $value = isset($match[1]) && $match[1] !== ''
-                ? $match[1]
-                : (isset($match[2]) && $match[2] !== '' ? $match[2] : $match[0]);
-            $arguments[] = stripcslashes($value);
-        }
-
-        return $arguments;
+            'error_output' => '',
+        ], $exitCode === 0 ? 200 : 422);
     }
 }
