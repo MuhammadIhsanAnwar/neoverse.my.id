@@ -6,13 +6,29 @@
     <meta name="theme-color" content="#061b4c">
     <title>{{ $profile->name ?? 'Neoverse' }} — Portofolio</title>
     <meta name="description" content="{{ $profile->bio ?? 'Portofolio dan profil profesional.' }}">
+    <script>document.documentElement.classList.add('has-home-loader', 'page-transitions');</script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/portfolio.css') }}">
     <script src="{{ asset('js/portfolio-games.js') }}" defer></script>
+    <script src="{{ asset('js/home-loader.js') }}" defer></script>
+    <script src="{{ asset('js/page-transitions.js') }}" defer></script>
 </head>
 <body class="home-page">
+<div class="home-loader" id="homeLoader" role="status" aria-label="Memuat portofolio">
+    <div class="home-loader-card">
+        <img class="home-loader-logo" src="{{ asset('storage/logo/Neoverse%20No%20Bg.png') }}" alt="Neoverse">
+        <p class="home-loader-kicker">Portofolio personal</p>
+        <h1 class="home-loader-title">Menyiapkan pengalaman Anda</h1>
+        <div class="connection-meter">
+            <div class="connection-meter-heading"><span>Koneksi jaringan</span><strong id="connectionValue">Memeriksa...</strong></div>
+            <div class="connection-meter-track"><span class="connection-meter-fill" id="connectionFill" role="meter" aria-label="Kecepatan koneksi" aria-valuemin="0" aria-valuemax="25"></span></div>
+            <small class="connection-meter-note" id="connectionNote">Mengukur koneksi browser...</small>
+        </div>
+        <p class="home-loader-footnote">Tampilan akan terbuka setelah halaman siap.</p>
+    </div>
+</div>
 <nav class="nav site-nav">
     <a class="brand" href="{{ route('home') }}"><img class="brand-logo" src="{{ asset('storage/logo/Neoverse%20No%20Bg.png') }}" alt="Neoverse"></a>
     <button class="nav-toggle" type="button" aria-label="Buka navigasi" aria-expanded="false">☰</button>
@@ -23,8 +39,8 @@
         <a href="#projects">Proyek</a>
         <a href="#games">Mini Games</a>
         <a href="#contact">Kontak</a>
-        <a href="{{ route('cv') }}">CV</a>
-        <a class="nav-admin" href="{{ route('admin.index') }}">Admin</a>
+        <a href="{{ route('cv') }}" data-page-transition>CV</a>
+        <a class="nav-admin" href="{{ route('admin.index') }}" data-page-transition>Admin</a>
     </div>
 </nav>
 <main>
@@ -39,7 +55,7 @@
                 <p class="bio">{{ $profile->bio }}</p>
                 <div class="hero-actions">
                     <a class="button button-primary" href="#projects">Jelajahi proyek <span aria-hidden="true">↗</span></a>
-                    <a class="button button-outline" href="{{ route('cv') }}">Lihat CV</a>
+                    <a class="button button-outline" href="{{ route('cv') }}" data-page-transition>Lihat CV</a>
                 </div>
                 <div class="hero-stats">
                     <div><strong>{{ $projects->count() }}</strong><span>Proyek</span></div>

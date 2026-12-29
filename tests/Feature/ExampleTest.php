@@ -43,7 +43,10 @@ class ExampleTest extends TestCase
             ->assertSee('Medan, Sumatera Utara')
             ->assertSee('https://wa.me/6285279788815')
             ->assertSee('https://github.com/MuhammadIhsanAnwar')
-            ->assertSee('js/portfolio-games.js');
+            ->assertSee('js/portfolio-games.js')
+            ->assertSee('homeLoader', false)
+            ->assertSee('js/home-loader.js')
+            ->assertSee('data-page-transition', false);
     }
 
     public function test_cv_and_public_apis_are_available(): void
@@ -56,6 +59,10 @@ class ExampleTest extends TestCase
             ->assertSee('Proyek')
             ->assertSee('CV')
             ->assertSee('Admin')
+            ->assertSee('Unduh PNG')
+            ->assertSee('Unduh JPG')
+            ->assertSee('Unduh PDF')
+            ->assertSee('js/cv-export.js')
             ->assertSee(route('home').'#about');
         $this->getJson('/api/profile')->assertOk()->assertJsonStructure(['name', 'email']);
         $this->getJson('/api/projects')->assertOk()->assertJsonStructure(['success', 'data']);
@@ -130,11 +137,27 @@ class ExampleTest extends TestCase
         config(['app.admin_panel_pin' => 'admin-test-pin']);
 
         $this->get('/admin')->assertOk()->assertSee('Masuk ke panel admin');
+        $this->get('/admin/profile')->assertRedirect('/admin');
         $this->put('/admin/profile', [])->assertForbidden();
-        $this->post('/admin/login', ['pin' => 'wrong-pin'])->assertRedirect('/admin');
+        $this->from('/admin')->post('/admin/login', ['pin' => 'wrong-pin'])->assertRedirect('/admin');
         $this->post('/admin/login', ['pin' => 'admin-test-pin'])
             ->assertRedirect('/admin')
             ->assertSessionHas('portfolio_admin_authenticated', true);
+    }
+
+    public function test_admin_navigation_opens_independent_pages(): void
+    {
+        $this->withSession(['portfolio_admin_authenticated' => true]);
+
+        $this->get('/admin')->assertOk()->assertSee('Ringkasan')->assertSee('href="'.route('admin.profile').'"', false);
+        $this->get('/admin/profile')->assertOk()->assertSee('Simpan profil')->assertSee('name="name"', false);
+        $this->get('/admin/content')->assertOk()
+            ->assertSee('name="education_text"', false)
+            ->assertDontSee('name="contact[email]"', false);
+        $this->get('/admin/contact')->assertOk()
+            ->assertSee('name="contact[email]"', false)
+            ->assertDontSee('name="education_text"', false);
+        $this->get('/admin/projects')->assertOk()->assertSee('Tambah proyek')->assertSee('admin-project-list');
     }
 
     public function test_admin_can_update_homepage_profile_content_and_project_uploads(): void
@@ -158,6 +181,9 @@ class ExampleTest extends TestCase
             'skills_text' => "Laravel\nPHP\nMySQL",
             'experiences_text' => 'Developer | Neoverse | 2026 - sekarang | Membangun aplikasi',
             'achievements_text' => 'Juara | Kampus | 2026',
+        ])->assertRedirect();
+
+        $this->put('/admin/contact', [
             'contact' => [
                 'email' => 'ihsan@example.com',
                 'website' => 'https://neoverse.my.id',

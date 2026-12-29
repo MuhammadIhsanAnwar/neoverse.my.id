@@ -5,10 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#075ee8">
     <title>CV - {{ $profile->name ?? 'Neoverse' }}</title>
+    <script>document.documentElement.classList.add('page-transitions');</script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/portfolio.css') }}">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+    <script src="{{ asset('js/cv-export.js') }}" defer></script>
+    <script src="{{ asset('js/page-transitions.js') }}" defer></script>
 </head>
 <body class="cv-page">
 <nav class="nav">
@@ -20,10 +25,16 @@
         <a href="{{ route('home') }}#experience">Pengalaman</a>
         <a href="{{ route('home') }}#projects">Proyek</a>
         <a class="active" href="{{ route('cv') }}">CV</a>
-        <a class="nav-admin" href="{{ route('admin.index') }}">Admin</a>
+        <a class="nav-admin" href="{{ route('admin.index') }}" data-page-transition>Admin</a>
     </div>
 </nav>
-<main class="cv-shell">
+<div class="cv-export-toolbar" aria-label="Unduh CV">
+    <button class="button button-primary" type="button" data-cv-export="png">Unduh PNG</button>
+    <button class="button button-primary" type="button" data-cv-export="jpg">Unduh JPG</button>
+    <button class="button button-primary" type="button" data-cv-export="pdf">Unduh PDF</button>
+    <span id="cvExportStatus" class="cv-export-status" aria-live="polite"></span>
+</div>
+<main class="cv-shell" id="cvDocument">
     <aside class="cv-sidebar">
         <img src="{{ asset($profile->avatar ?? 'storage/portfolio/fotoprofil.png') }}" alt="{{ $profile->name }}">
         <h1>{{ $profile->name }}</h1>

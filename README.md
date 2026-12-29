@@ -5,8 +5,9 @@ Portofolio pribadi berbasis Laravel. Konten beranda, CV, daftar proyek, dan info
 ## Halaman
 
 - `/` — beranda portofolio.
-- `/cv` — halaman CV.
-- `/admin` — panel untuk mengubah profil, pendidikan, keahlian, pengalaman, prestasi, kontak, dan proyek.
+- `/cv` — halaman CV dengan unduhan PNG, JPG, dan PDF satu halaman A4.
+- `/admin` — login dan ringkasan panel admin.
+- `/admin/profile`, `/admin/content`, `/admin/contact`, `/admin/projects` — halaman admin terpisah untuk masing-masing jenis data.
 - `/artisan` — konsol web Artisan untuk menjalankan perintah Laravel.
 - `/api/profile` dan `/api/projects` — data portofolio dalam format JSON.
 
@@ -31,11 +32,11 @@ Jangan gunakan `migrate:fresh` pada database hosting karena perintah itu menghap
 
 ## Mengelola konten
 
-Di `/admin`, teks pendidikan, pengalaman, dan prestasi menerima satu entri per baris dengan kolom dipisahkan `|`:
+Setelah login di `/admin`, pilih halaman konten untuk mengelola pendidikan, keahlian, pengalaman, dan prestasi. Teks pendidikan, pengalaman, dan prestasi menerima satu entri per baris dengan kolom dipisahkan `|`:
 
 - Pendidikan: `jenjang | institusi | periode`
 - Pengalaman: `jabatan | organisasi | periode | deskripsi`
 - Prestasi: `nama prestasi | penyelenggara | tahun`
 - Keahlian: satu nama keahlian per baris
 
-Perubahan disimpan ke tabel relasional dan ditampilkan pada beranda/CV.
+Informasi kontak dikelola di halaman Kontak. Perubahan disimpan ke tabel relasional dan ditampilkan pada beranda/CV. Beranda menampilkan loader dengan kecepatan jaringan yang dilaporkan browser atau estimasi dari waktu transfer aset situs.

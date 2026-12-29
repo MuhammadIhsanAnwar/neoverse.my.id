@@ -7,6 +7,7 @@ use App\Models\Profile;
 use App\Models\Project;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
@@ -14,21 +15,29 @@ use Illuminate\View\View;
 
 class PortfolioAdminController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): View|RedirectResponse
     {
-        $profile = Profile::with(['education', 'skills', 'experiences', 'achievements', 'contact'])
-            ->firstOrFail();
-        $projects = Project::with('techStacks')->orderBy('sort_order')->get();
-        $editingProject = $request->filled('project')
-            ? Project::with('techStacks')->findOrFail($request->integer('project'))
-            : null;
+        return $this->showPage($request, 'dashboard');
+    }
 
-        return view('admin.index', [
-            'authenticated' => $request->session()->get('portfolio_admin_authenticated') === true,
-            'profile' => $profile,
-            'projects' => $projects,
-            'editingProject' => $editingProject,
-        ]);
+    public function profile(Request $request): View|RedirectResponse
+    {
+        return $this->showPage($request, 'profile');
+    }
+
+    public function content(Request $request): View|RedirectResponse
+    {
+        return $this->showPage($request, 'content');
+    }
+
+    public function contact(Request $request): View|RedirectResponse
+    {
+        return $this->showPage($request, 'contact');
+    }
+
+    public function projects(Request $request): View|RedirectResponse
+    {
+        return $this->showPage($request, 'projects');
     }
 
     public function login(Request $request): RedirectResponse
@@ -100,19 +109,6 @@ class PortfolioAdminController extends Controller
             'skills_text' => ['nullable', 'string', 'max:10000'],
             'experiences_text' => ['nullable', 'string', 'max:20000'],
             'achievements_text' => ['nullable', 'string', 'max:20000'],
-            'contact.email' => ['nullable', 'email', 'max:255'],
-            'contact.phone' => ['nullable', 'string', 'max:100'],
-            'contact.website' => ['nullable', 'url', 'max:255'],
-            'contact.address' => ['nullable', 'string', 'max:1000'],
-            'contact.city' => ['nullable', 'string', 'max:255'],
-            'contact.whatsapp' => ['nullable', 'string', 'max:100'],
-            'contact.linkedin' => ['nullable', 'string', 'max:255'],
-            'contact.github' => ['nullable', 'string', 'max:255'],
-            'contact.twitter' => ['nullable', 'string', 'max:255'],
-            'contact.instagram' => ['nullable', 'string', 'max:255'],
-            'contact.facebook' => ['nullable', 'string', 'max:255'],
-            'contact.tiktok' => ['nullable', 'string', 'max:255'],
-            'contact.youtube' => ['nullable', 'string', 'max:255'],
         ]);
 
         $education = $this->parseRows($data['education_text'] ?? '', 2, 3, 'education_text');
@@ -120,9 +116,7 @@ class PortfolioAdminController extends Controller
         $experiences = $this->parseRows($data['experiences_text'] ?? '', 2, 4, 'experiences_text');
         $achievements = $this->parseRows($data['achievements_text'] ?? '', 1, 3, 'achievements_text');
         $profile = Profile::firstOrFail();
-        $contact = $data['contact'] ?? [];
-
-        DB::transaction(function () use ($profile, $education, $skills, $experiences, $achievements, $contact): void {
+        DB::transaction(function () use ($profile, $education, $skills, $experiences, $achievements): void {
             $profile->education()->delete();
             foreach ($education as $index => $row) {
                 $profile->education()->create([
@@ -159,10 +153,35 @@ class PortfolioAdminController extends Controller
                 ]);
             }
 
-            Contact::updateOrCreate(['profile_id' => $profile->id], $contact);
         });
 
-        return back()->with('status', 'Pendidikan, keahlian, pengalaman, prestasi, dan kontak berhasil diperbarui.');
+        return back()->with('status', 'Pendidikan, keahlian, pengalaman, dan prestasi berhasil diperbarui.');
+    }
+
+    public function updateContact(Request $request): RedirectResponse
+    {
+        $this->authorizeAdmin($request);
+
+        $data = $request->validate([
+            'contact.email' => ['nullable', 'email', 'max:255'],
+            'contact.phone' => ['nullable', 'string', 'max:100'],
+            'contact.website' => ['nullable', 'url', 'max:255'],
+            'contact.address' => ['nullable', 'string', 'max:1000'],
+            'contact.city' => ['nullable', 'string', 'max:255'],
+            'contact.whatsapp' => ['nullable', 'string', 'max:100'],
+            'contact.linkedin' => ['nullable', 'string', 'max:255'],
+            'contact.github' => ['nullable', 'string', 'max:255'],
+            'contact.twitter' => ['nullable', 'string', 'max:255'],
+            'contact.instagram' => ['nullable', 'string', 'max:255'],
+            'contact.facebook' => ['nullable', 'string', 'max:255'],
+            'contact.tiktok' => ['nullable', 'string', 'max:255'],
+            'contact.youtube' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $profile = Profile::firstOrFail();
+        Contact::updateOrCreate(['profile_id' => $profile->id], $data['contact'] ?? []);
+
+        return back()->with('status', 'Informasi kontak berhasil diperbarui.');
     }
 
     public function saveProject(Request $request): RedirectResponse
@@ -218,7 +237,7 @@ class PortfolioAdminController extends Controller
             $this->deleteUploadedFiles([$oldImage]);
         }
 
-        return redirect()->route('admin.index')->with('status', 'Proyek berhasil disimpan.');
+        return redirect()->route('admin.projects')->with('status', 'Proyek berhasil disimpan.');
     }
 
     public function deleteProject(Request $request, Project $project): RedirectResponse
@@ -234,6 +253,35 @@ class PortfolioAdminController extends Controller
     private function authorizeAdmin(Request $request): void
     {
         abort_unless($request->session()->get('portfolio_admin_authenticated') === true, 403);
+    }
+
+    private function showPage(Request $request, string $page): View|RedirectResponse
+    {
+        $authenticated = $request->session()->get('portfolio_admin_authenticated') === true;
+        if (! $authenticated) {
+            if ($page !== 'dashboard') {
+                return redirect()->route('admin.index');
+            }
+
+            return view('admin.index', ['authenticated' => false]);
+        }
+
+        $profile = Profile::with(['education', 'skills', 'experiences', 'achievements', 'contact'])
+            ->firstOrFail();
+        $projects = $page === 'projects'
+            ? Project::with('techStacks')->orderBy('sort_order')->get()
+            : new Collection;
+        $editingProject = $page === 'projects' && $request->filled('project')
+            ? Project::with('techStacks')->findOrFail($request->integer('project'))
+            : null;
+
+        return view('admin.page', [
+            'page' => $page,
+            'profile' => $profile,
+            'projects' => $projects,
+            'editingProject' => $editingProject,
+            'projectCount' => $page === 'dashboard' ? Project::count() : null,
+        ]);
     }
 
     /**
