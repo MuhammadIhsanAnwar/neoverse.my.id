@@ -217,9 +217,9 @@
             role.querySelectorAll('[name]').forEach((field) => {
                 field.name = field.name.replace(/__ROLE_INDEX__/g, String(nextIndex));
             });
-            list.append(role);
+            list.prepend(role);
             refreshSortableList(list);
-            list.lastElementChild?.querySelector('input')?.focus();
+            list.firstElementChild?.querySelector('input')?.focus();
             return;
         }
 
@@ -251,9 +251,9 @@
                     field.name = field.name.replace(/__INDEX__/g, String(nextIndex));
                 });
             });
-            list.append(entry);
+            list.prepend(entry);
             refreshSortableList(list);
-            list.lastElementChild?.querySelector('input, textarea')?.focus();
+            list.firstElementChild?.querySelector('input, textarea')?.focus();
             return;
         }
 

@@ -176,14 +176,17 @@ class PortfolioAdminController extends Controller
                             'level' => $row['level'],
                             'institution' => $row['institution'],
                             'period' => $row['period'] ?: null,
-                            'sort_order' => $index,
+                            'sort_order' => count($rows) - $index - 1,
                         ]);
                     }
                     break;
                 case 'skills':
                     $profile->skills()->delete();
                     foreach ($rows as $index => $row) {
-                        $profile->skills()->create(['name' => $row['name'], 'sort_order' => $index]);
+                        $profile->skills()->create([
+                            'name' => $row['name'],
+                            'sort_order' => count($rows) - $index - 1,
+                        ]);
                     }
                     break;
                 case 'experiences':
@@ -191,13 +194,13 @@ class PortfolioAdminController extends Controller
                     foreach ($rows as $organizationIndex => $row) {
                         $organization = $profile->organizations()->create([
                             'name' => $row['organization'],
-                            'sort_order' => $organizationIndex,
+                            'sort_order' => count($rows) - $organizationIndex - 1,
                         ]);
                         foreach ($row['roles'] as $roleIndex => $role) {
                             $organization->roles()->create([
                                 'title' => $role['title'],
                                 'period' => $role['period'] ?: null,
-                                'sort_order' => $roleIndex,
+                                'sort_order' => count($row['roles']) - $roleIndex - 1,
                             ]);
                         }
                     }
@@ -209,7 +212,7 @@ class PortfolioAdminController extends Controller
                             'title' => $row['title'],
                             'issuer' => $row['issuer'] ?: null,
                             'period' => $row['period'] ?: null,
-                            'sort_order' => $index,
+                            'sort_order' => count($rows) - $index - 1,
                         ]);
                     }
                     break;

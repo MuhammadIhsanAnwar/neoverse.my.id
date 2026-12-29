@@ -414,22 +414,22 @@ class ExampleTest extends TestCase
         $this->assertDatabaseCount('education', 2);
         $this->assertSame(
             ['Universitas Sumatera Utara', 'MAN Asahan'],
-            DB::table('education')->orderBy('sort_order')->pluck('institution')->all(),
+            DB::table('education')->orderByDesc('sort_order')->pluck('institution')->all(),
         );
         $this->assertDatabaseCount('skills', 3);
         $this->assertSame(
             ['Laravel', 'PHP', 'MySQL'],
-            DB::table('skills')->orderBy('sort_order')->pluck('name')->all(),
+            DB::table('skills')->orderByDesc('sort_order')->pluck('name')->all(),
         );
         $this->assertDatabaseCount('experiences', 3);
         $this->assertSame(
             ['Neoverse', 'BEM USU'],
-            DB::table('organizations')->orderBy('sort_order')->pluck('name')->all(),
+            DB::table('organizations')->orderByDesc('sort_order')->pluck('name')->all(),
         );
         $organizationId = DB::table('organizations')->where('name', 'Neoverse')->value('id');
         $this->assertSame(
             ['Developer', 'UI Designer'],
-            DB::table('experiences')->where('organization_id', $organizationId)->orderBy('sort_order')->pluck('title')->all(),
+            DB::table('experiences')->where('organization_id', $organizationId)->orderByDesc('sort_order')->pluck('title')->all(),
         );
         $this->assertDatabaseHas('experiences', [
             'organization_id' => $organizationId,
@@ -438,14 +438,35 @@ class ExampleTest extends TestCase
             'description' => null,
         ]);
         $this->assertDatabaseHas('experiences', ['organization_id' => $organizationId, 'title' => 'UI Designer']);
-        $this->get('/admin/content')->assertOk()
+        $adminContentPage = $this->get('/admin/content')->assertOk()
             ->assertSee('value="Neoverse"', false)
             ->assertSee('value="Developer"', false)
             ->assertSee('name="experiences[0][roles][1][title]"', false)
             ->assertSee('value="Laravel"', false);
+        $adminContentHtml = $adminContentPage->getContent();
+        $this->assertLessThan(
+            strpos($adminContentHtml, 'name="education[1][level]" value="SMA"'),
+            strpos($adminContentHtml, 'name="education[0][level]" value="S1"'),
+        );
+        $this->assertLessThan(
+            strpos($adminContentHtml, 'name="skills[1][name]" value="PHP"'),
+            strpos($adminContentHtml, 'name="skills[0][name]" value="Laravel"'),
+        );
+        $this->assertLessThan(
+            strpos($adminContentHtml, 'name="experiences[1][organization]" value="BEM USU"'),
+            strpos($adminContentHtml, 'name="experiences[0][organization]" value="Neoverse"'),
+        );
+        $this->assertLessThan(
+            strpos($adminContentHtml, 'name="experiences[0][roles][1][title]" value="UI Designer"'),
+            strpos($adminContentHtml, 'name="experiences[0][roles][0][title]" value="Developer"'),
+        );
+        $this->assertLessThan(
+            strpos($adminContentHtml, 'name="achievements[1][title]" value="Finalis"'),
+            strpos($adminContentHtml, 'name="achievements[0][title]" value="Juara"'),
+        );
         $this->assertSame(
             ['Juara', 'Finalis'],
-            DB::table('achievements')->orderBy('sort_order')->pluck('title')->all(),
+            DB::table('achievements')->orderByDesc('sort_order')->pluck('title')->all(),
         );
         $this->assertDatabaseHas('contacts', ['email' => 'ihsan@example.com']);
         $homepage = $this->get('/')->assertOk()

@@ -84,13 +84,13 @@
             @elseif($page === 'content')
                 @php
                     $contentEntries = [
-                        'education' => old('education', $profile->education->map(fn ($item) => ['level' => $item->level, 'institution' => $item->institution, 'period' => $item->period])->all()),
-                        'skills' => old('skills', $profile->skills->map(fn ($item) => ['name' => $item->name])->all()),
-                        'experiences' => old('experiences', $profile->experiences->groupBy('organization')->map(fn ($items) => [
+                        'education' => old('education', $profile->education->sortByDesc('sort_order')->map(fn ($item) => ['level' => $item->level, 'institution' => $item->institution, 'period' => $item->period])->values()->all()),
+                        'skills' => old('skills', $profile->skills->sortByDesc('sort_order')->map(fn ($item) => ['name' => $item->name])->values()->all()),
+                        'experiences' => old('experiences', $profile->experiences->groupBy('organization')->reverse()->map(fn ($items) => [
                             'organization' => $items->first()->organization,
-                            'roles' => $items->map(fn ($item) => ['title' => $item->title, 'period' => $item->period])->values()->all(),
+                            'roles' => $items->sortByDesc('sort_order')->map(fn ($item) => ['title' => $item->title, 'period' => $item->period])->values()->all(),
                         ])->values()->all()),
-                        'achievements' => old('achievements', $profile->achievements->map(fn ($item) => ['title' => $item->title, 'issuer' => $item->issuer, 'period' => $item->period])->all()),
+                        'achievements' => old('achievements', $profile->achievements->sortByDesc('sort_order')->map(fn ($item) => ['title' => $item->title, 'issuer' => $item->issuer, 'period' => $item->period])->values()->all()),
                     ];
                     foreach ($contentEntries as $entryType => $entries) {
                         $entries = is_array($entries) ? array_filter($entries, 'is_array') : [];
