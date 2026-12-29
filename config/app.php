@@ -99,6 +99,7 @@ return [
 
     'key' => env('APP_KEY'),
     'artisan_console_pin' => env('ARTISAN_CONSOLE_PIN'),
+    'admin_panel_pin' => env('ADMIN_PANEL_PIN', env('ARTISAN_CONSOLE_PIN')),
 
     'previous_keys' => [
         ...array_filter(

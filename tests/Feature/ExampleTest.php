@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -86,6 +87,88 @@ class ExampleTest extends TestCase
         $this->assertDatabaseHas('profiles', ['id' => 1, 'avatar' => 'storage/portfolio/old-profile.png']);
         $this->assertDatabaseHas('profile_photos', ['id' => 1, 'path' => 'storage/portfolio/old-gallery.png']);
         $this->assertDatabaseHas('projects', ['id' => 1, 'image' => 'storage/portfolio/old-project.png']);
+    }
+
+    public function test_admin_pin_protects_the_content_management_panel(): void
+    {
+        config(['app.admin_panel_pin' => 'admin-test-pin']);
+
+        $this->get('/admin')->assertOk()->assertSee('Masuk ke panel admin');
+        $this->put('/admin/profile', [])->assertForbidden();
+        $this->post('/admin/login', ['pin' => 'wrong-pin'])->assertRedirect('/admin');
+        $this->post('/admin/login', ['pin' => 'admin-test-pin'])
+            ->assertRedirect('/admin')
+            ->assertSessionHas('portfolio_admin_authenticated', true);
+    }
+
+    public function test_admin_can_update_homepage_profile_content_and_project_uploads(): void
+    {
+        Storage::fake('public');
+        $this->withSession(['portfolio_admin_authenticated' => true]);
+
+        $this->put('/admin/profile', [
+            'name' => 'Muhammad Ihsan Anwar Updated',
+            'job' => 'Full-stack developer',
+            'email' => 'ihsan@example.com',
+            'phone' => '+62 812 0000',
+            'location' => 'Medan',
+            'bio' => 'Bio beranda yang diperbarui.',
+            'about' => 'Tentang saya yang diperbarui.',
+            'avatar' => UploadedFile::fake()->image('avatar.png'),
+        ])->assertRedirect();
+
+        $this->put('/admin/content', [
+            'education_text' => 'S1 | Universitas Sumatera Utara | 2025 - sekarang',
+            'skills_text' => "Laravel\nPHP\nMySQL",
+            'experiences_text' => 'Developer | Neoverse | 2026 - sekarang | Membangun aplikasi',
+            'achievements_text' => 'Juara | Kampus | 2026',
+            'contact' => [
+                'email' => 'ihsan@example.com',
+                'website' => 'https://neoverse.my.id',
+                'github' => 'https://github.com/MuhammadIhsanAnwar',
+            ],
+        ])->assertRedirect();
+
+        $this->post('/admin/projects', [
+            'title' => 'Proyek admin',
+            'description' => 'Disimpan dari panel admin.',
+            'demo_url' => 'https://example.com/demo',
+            'github_url' => 'https://github.com/example/project',
+            'tech_stack' => 'Laravel, PHP, MySQL',
+            'sort_order' => 20,
+            'is_featured' => '1',
+            'image' => UploadedFile::fake()->image('project.png'),
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('profiles', ['name' => 'Muhammad Ihsan Anwar Updated']);
+        $this->assertDatabaseCount('education', 1);
+        $this->assertDatabaseCount('skills', 3);
+        $this->assertDatabaseHas('experiences', ['description' => 'Membangun aplikasi']);
+        $this->assertDatabaseHas('achievements', ['title' => 'Juara']);
+        $this->assertDatabaseHas('contacts', ['email' => 'ihsan@example.com']);
+        $profileAvatar = DB::table('profiles')->value('avatar');
+        $this->assertStringStartsWith('storage/uploads/profile-photos/', $profileAvatar);
+        Storage::disk('public')->assertExists(Str::after($profileAvatar, 'storage/uploads/'));
+        $projectImage = DB::table('projects')->where('title', 'Proyek admin')->value('image');
+        $this->assertStringStartsWith('storage/uploads/project-photos/', $projectImage);
+        Storage::disk('public')->assertExists(Str::after($projectImage, 'storage/uploads/'));
+        $this->assertDatabaseHas('project_tech_stacks', ['name' => 'Laravel']);
+
+        $projectId = DB::table('projects')->where('title', 'Proyek admin')->value('id');
+        $this->post('/admin/projects', [
+            'project_id' => $projectId,
+            'title' => 'Proyek admin diperbarui',
+            'description' => 'Deskripsi diperbarui.',
+            'tech_stack' => 'PHP, SQLite',
+            'sort_order' => 21,
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('projects', ['id' => $projectId, 'title' => 'Proyek admin diperbarui']);
+        $this->assertDatabaseHas('project_tech_stacks', ['project_id' => $projectId, 'name' => 'SQLite']);
+        $this->delete('/admin/projects/'.$projectId)->assertRedirect();
+        $this->assertDatabaseMissing('projects', ['id' => $projectId]);
+        $this->assertDatabaseMissing('project_tech_stacks', ['project_id' => $projectId]);
+        Storage::disk('public')->assertMissing(Str::after($projectImage, 'storage/uploads/'));
     }
 
     public function test_artisan_console_requires_authentication_and_returns_laravel_output(): void
