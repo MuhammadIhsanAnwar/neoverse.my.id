@@ -50,18 +50,33 @@
         document.getElementById('runCommand').addEventListener('click', run);
         input.addEventListener('keydown', event => { if (event.key === 'Enter') run(); });
         async function run() {
-            result.textContent = 'Menjalankan perintah...';
-            const response = await fetch(@json(route('artisan.run')), {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
-                    'Accept': 'application/json'
-                },
-                body: JSON.stringify({command: input.value})
-            });
-            const data = await response.json();
-            result.textContent = [data.output, data.error_output, data.error].filter(Boolean).join('\n') || `Selesai (exit code ${data.exit_code ?? 0})`;
+            const command = input.value.trim();
+            if (!command) {
+                result.textContent = 'Perintah tidak boleh kosong.';
+                return;
+            }
+
+            result.textContent = `$ php artisan ${command}\nMenjalankan perintah...`;
+            try {
+                const response = await fetch(@json(route('artisan.run')), {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({command: command})
+                });
+                const data = await response.json();
+                const sections = [`$ php artisan ${data.command || command}`];
+                if (data.output) sections.push(data.output);
+                if (data.error_output) sections.push(data.error_output);
+                if (data.error) sections.push(data.error);
+                sections.push(`\nExit code: ${data.exit_code ?? 'tidak tersedia'}${data.success ? '' : ' (gagal)'}`);
+                result.textContent = sections.join('\n');
+            } catch (error) {
+                result.textContent = `$ php artisan ${command}\nGagal menghubungi konsol Artisan: ${error.message}`;
+            }
         }
         </script>
     @endif

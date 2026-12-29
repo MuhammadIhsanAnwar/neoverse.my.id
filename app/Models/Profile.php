@@ -36,4 +36,9 @@ class Profile extends Model
     {
         return $this->hasOne(Contact::class);
     }
+
+    public function photos(): HasMany
+    {
+        return $this->hasMany(ProfilePhoto::class)->orderBy('sort_order');
+    }
 }

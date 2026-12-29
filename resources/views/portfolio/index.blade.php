@@ -18,7 +18,7 @@
     <section class="hero">
         <div class="hero-inner">
             <div class="avatar-ring">
-                <img src="{{ asset($profile->avatar ?? 'images/CV/fotoprofil.png') }}" alt="{{ $profile->name ?? 'Profil' }}">
+                <img src="{{ asset($profile->avatar ?? 'storage/portfolio/fotoprofil.png') }}" alt="{{ $profile->name ?? 'Profil' }}">
             </div>
             <h1>{{ $profile->name ?? 'Muhammad Ihsan Anwar' }}</h1>
             <p class="role">{{ $profile->job ?? 'Mahasiswa' }}</p>
@@ -69,7 +69,7 @@
                 </div>
             </article>
             <article class="card photo-card">
-                <img src="{{ asset($profile->photo ?? 'images/CV/fotoprofil2.jpg') }}" alt="Foto profil">
+                <img src="{{ asset($profile->photo ?? 'storage/portfolio/fotoprofil2.jpg') }}" alt="Foto profil">
             </article>
         </div>
     </section>

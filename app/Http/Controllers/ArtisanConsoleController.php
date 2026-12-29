@@ -6,6 +6,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Symfony\Component\Process\Process;
+use Throwable;
 
 class ArtisanConsoleController extends Controller
 {
@@ -53,7 +54,7 @@ class ArtisanConsoleController extends Controller
         ]);
 
         $command = trim($validated['command']);
-        $command = preg_replace('/^(php\s+)?artisan\s+/i', '', $command) ?? $command;
+        $command = preg_replace('/^(?:php\s+)?artisan(?:\s+|$)/i', '', $command) ?? $command;
 
         if ($command === '') {
             return response()->json(['success' => false, 'error' => 'Perintah tidak boleh kosong.'], 422);
@@ -67,13 +68,28 @@ class ArtisanConsoleController extends Controller
             null,
             300
         );
-        $process->run();
+
+        try {
+            $process->run();
+        } catch (Throwable $exception) {
+            return response()->json([
+                'success' => false,
+                'command' => $command,
+                'exit_code' => null,
+                'output' => '',
+                'error_output' => $exception->getMessage(),
+            ], 422);
+        }
+
+        $output = trim($process->getOutput());
+        $errorOutput = trim($process->getErrorOutput());
 
         return response()->json([
             'success' => $process->isSuccessful(),
+            'command' => $command,
             'exit_code' => $process->getExitCode(),
-            'output' => trim($process->getOutput()),
-            'error_output' => trim($process->getErrorOutput()),
+            'output' => $output,
+            'error_output' => $errorOutput,
         ], $process->isSuccessful() ? 200 : 422);
     }
 

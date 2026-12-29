@@ -13,7 +13,7 @@
 </nav>
 <main class="cv-shell">
     <aside class="cv-sidebar">
-        <img src="{{ asset($profile->avatar ?? 'images/CV/fotoprofil.png') }}" alt="{{ $profile->name }}">
+        <img src="{{ asset($profile->avatar ?? 'storage/portfolio/fotoprofil.png') }}" alt="{{ $profile->name }}">
         <h1>{{ $profile->name }}</h1>
         <p>{{ $profile->job }}</p>
         <div class="cv-contact">

@@ -1,0 +1,4 @@
+/uploads/*
+!/uploads/.gitignore
+!/uploads/.gitkeep
+!/uploads/.htaccess

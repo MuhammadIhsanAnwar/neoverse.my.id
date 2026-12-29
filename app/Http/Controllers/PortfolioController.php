@@ -17,6 +17,7 @@ class PortfolioController extends Controller
             'experiences',
             'achievements',
             'contact',
+            'photos',
         ])->first();
 
         $projects = Project::with('techStacks')
@@ -35,6 +36,7 @@ class PortfolioController extends Controller
             'experiences',
             'achievements',
             'contact',
+            'photos',
         ])->first();
 
         return view('portfolio.cv', compact('profile'));
@@ -48,6 +50,7 @@ class PortfolioController extends Controller
             'experiences',
             'achievements',
             'contact',
+            'photos',
         ])->first();
 
         return response()->json($profile);

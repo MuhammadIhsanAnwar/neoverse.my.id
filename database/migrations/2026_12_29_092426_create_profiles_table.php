@@ -20,7 +20,7 @@ return new class extends Migration
             $table->string('location')->nullable();
             $table->text('bio');
             $table->text('about');
-            $table->string('avatar')->default('images/CV/fotoprofil.png');
+            $table->string('avatar')->default('storage/portfolio/fotoprofil.png');
             $table->string('photo')->nullable();
             $table->timestamps();
         });
